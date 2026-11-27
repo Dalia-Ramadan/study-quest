@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="onboarding">
+<main class="ob"><h1 data-i18n="ob.title"></h1><p class="muted" data-i18n="ob.sub"></p>
+<form id="f" class="form card stack" novalidate>
+<div class="field"><label for="name" data-i18n="ob.name"></label><input id="name" required><span class="error-msg" data-err="name"></span></div>
+<div class="field"><label for="major" data-i18n="ob.major"></label><input id="major" required><span class="error-msg" data-err="major"></span></div>
+<div class="field"><label for="goals" data-i18n="ob.goals"></label><textarea id="goals" rows="2" required></textarea><span class="error-msg" data-err="goals"></span></div>
+<div class="field"><label for="mins" data-i18n="ob.duration"></label><input id="mins" type="number" value="45" min="10" max="240"><span class="error-msg" data-err="mins"></span></div>
+<fieldset class="checks"><legend data-i18n="ob.challenges"></legend>
+<label><input type="checkbox" value="procrastination"><span data-i18n="ch.procrastination"></span></label><label><input type="checkbox" value="phone"><span data-i18n="ch.phone"></span></label>
+<label><input type="checkbox" value="time"><span data-i18n="ch.time"></span></label><label><input type="checkbox" value="consistency"><span data-i18n="ch.consistency"></span></label>
+<label><input type="checkbox" value="understanding"><span data-i18n="ch.understanding"></span></label></fieldset>
+<button class="btn btn-primary" data-i18n="ob.start"></button></form>
+<p><button class="btn" id="lang" type="button"></button></p></main>
+<script type="module">
+import * as S from './js/storage.js';
+import { t, lang, setLang, applyLang, applyI18n } from './js/translations.js';
+import { generateQuests } from './js/quest-generator.js';
+import { add } from './js/quests.js';
+S.init(); applyLang(); applyI18n();
+const L = document.getElementById('lang'); L.textContent = t('top.langName'); L.onclick = () => { setLang(lang() === 'en' ? 'ar' : 'en'); location.reload(); };
+const v = id => document.getElementById(id).value.trim();
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const mins = +v('mins'), errs = { name: !v('name'), major: !v('major'), goals: !v('goals'), mins: !(mins >= 10 && mins <= 240) };
+  document.querySelectorAll('[data-err]').forEach(x => { const k = x.dataset.err; x.textContent = errs[k] ? t(k === 'mins' ? 'err.minutes' : 'err.required') : ''; });
+  if (Object.values(errs).some(Boolean)) return;
+  const ch = [...document.querySelectorAll('.checks input:checked')].map(c => c.value);
+  S.update(s => { Object.assign(s.profile, { name: v('name'), major: v('major'), goals: v('goals'), studyMinutes: mins, challenges: ch, onboarded: true }); });
+  const base = { subject: v('major'), goal: v('goals'), minutes: mins * 3, difficulty: 'easy' };
+  add(await generateQuests({ ...base, count: 3 }));
+  if (ch.includes('phone')) add(await generateQuests({ ...base, count: 1, type: 'detox' }));
+  location.href = 'dashboard.html';
+};
+</script></body></html>

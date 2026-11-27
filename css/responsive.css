@@ -1,0 +1,10 @@
+@media (max-width:900px){
+.shell{grid-template-columns:1fr}
+.sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:var(--sidebar);transform:translateX(-100%)}
+[dir=rtl] .sidebar{transform:translateX(100%)}
+.shell.nav-open .sidebar{transform:none}
+.shell.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(5,7,15,.6);z-index:35}
+.menu-btn{display:inline-flex}
+.xp-chip .bar{display:none}
+}
+@media (max-width:480px){main{padding:1rem .75rem 2rem}.topbar{gap:.5rem;padding-inline:.75rem}.lang-label{display:none}}

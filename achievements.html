@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="achievements">
+<main><div class="page-head"><h1 data-i18n="ap.title"></h1><p id="count"></p></div><div class="grid" id="list"></div></main>
+<script type="module">
+import { initPage } from './js/app.js';
+import * as S from './js/storage.js';
+import { t } from './js/translations.js';
+import { LIST } from './js/achievements.js';
+if (initPage()) {
+  const got = S.get().achievements;
+  document.getElementById('count').textContent = t('ap.count', { a: LIST.filter(a => got[a.id]).length, b: LIST.length });
+  document.getElementById('list').innerHTML = LIST.map(a => `<article class="card ach ${got[a.id] ? '' : 'locked'}"><i data-lucide="${got[a.id] ? a.icon : 'lock'}"></i>
+    <h3>${t('ach.' + a.id)}</h3><p class="muted">${t('ach.' + a.id + '.d')}</p><span class="tag">${t(got[a.id] ? 'ap.unlocked' : 'ap.locked')}</span></article>`).join('');
+  window.lucide?.createIcons();
+}
+</script></body></html>

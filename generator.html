@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="generator">
+<main><div class="page-head"><h1 data-i18n="gen.title"></h1></div><p class="demo" data-i18n="gen.demo"></p>
+<form id="f" class="form card" novalidate>
+<div class="field"><label for="subject" data-i18n="gen.subject"></label><input id="subject"><span class="error-msg" data-err="subject"></span></div>
+<div class="field"><label for="goal" data-i18n="gen.goal"></label><input id="goal"></div>
+<div class="row"><div class="field"><label for="time" data-i18n="gen.time"></label><input id="time" type="number" value="120" min="10" max="600"></div>
+<div class="field"><label for="count" data-i18n="gen.count"></label><input id="count" type="number" value="4" min="1" max="8"></div></div>
+<div class="row"><div class="field"><label for="diff" data-i18n="f.difficulty"></label><select id="diff"></select></div>
+<div class="field"><label for="type" data-i18n="gen.type"></label><select id="type"></select></div></div>
+<button class="btn btn-primary" data-i18n="gen.btn"></button></form>
+<div id="out" class="stack"></div></main>
+<script type="module">
+import { initPage, toast } from './js/app.js';
+import { t } from './js/translations.js';
+import { generateQuests } from './js/quest-generator.js';
+import { add, card, CATS, DIFFS } from './js/quests.js';
+import * as S from './js/storage.js';
+if (initPage()) {
+  document.getElementById('diff').innerHTML = DIFFS.map(d => `<option value="${d}">${t('diff.' + d)}</option>`).join('');
+  document.getElementById('type').innerHTML = `<option value="any">${t('gen.any')}</option>` + CATS.map(c => `<option value="${c}">${t('cat.' + c)}</option>`).join('');
+  document.getElementById('diff').value = S.get().prefs.difficulty;
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim(), err = document.querySelector('[data-err=subject]');
+    err.textContent = v('subject') ? '' : t('err.required'); if (!v('subject')) return;
+    const out = document.getElementById('out'); out.innerHTML = '<p class="muted">…</p>';
+    const list = await generateQuests({ subject: v('subject'), goal: v('goal'), minutes: +v('time') || 60, difficulty: v('diff'), count: Math.min(8, Math.max(1, +v('count') || 1)), type: v('type') });
+    add(list); toast(t('gen.saved', { n: list.length }), 'success');
+    out.innerHTML = `<p><a class="btn" href="quests.html">${t('gen.view')}</a></p><div class="grid">${list.map(q => card({ ...q, id: 'x', status: 'pending', xp: { easy: 20, medium: 40, hard: 70 }[q.difficulty] }).replace(/<button[^]*?<\/button>/, '')).join('')}</div>`;
+  };
+}
+</script></body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="settings">
+<main><div class="page-head"><h1 data-i18n="se.title"></h1></div>
+<form id="f" class="form" novalidate>
+<fieldset><legend data-i18n="se.profile"></legend>
+<div class="field"><label for="name" data-i18n="ob.name"></label><input id="name"><span class="error-msg" data-err="name"></span></div>
+<div class="field"><label for="major" data-i18n="ob.major"></label><input id="major"><span class="error-msg" data-err="major"></span></div>
+<div class="field"><label for="goals" data-i18n="ob.goals"></label><textarea id="goals" rows="2"></textarea><span class="error-msg" data-err="goals"></span></div></fieldset>
+<fieldset><legend data-i18n="se.prefs"></legend>
+<div class="field"><label for="mins" data-i18n="ob.duration"></label><input id="mins" type="number" min="10" max="240"><span class="error-msg" data-err="mins"></span></div>
+<div class="field"><label for="diff" data-i18n="se.diff"></label><select id="diff"></select></div>
+<div class="checks"><span data-i18n="ob.challenges"></span><div id="ch" class="checks"></div></div></fieldset>
+<fieldset><legend data-i18n="se.appearance"></legend>
+<label class="checks"><span><input type="checkbox" checked disabled> <span data-i18n="se.dark"></span></span></label>
+<div class="field"><label for="lang" data-i18n="se.lang"></label><select id="lang"><option value="en">English</option><option value="ar">العربية</option></select></div></fieldset>
+<fieldset><legend data-i18n="se.notif"></legend><label class="checks"><span><input type="checkbox" id="toasts"> <span data-i18n="se.toasts"></span></span></label></fieldset>
+<button class="btn btn-primary" data-i18n="se.save"></button></form>
+<fieldset class="form" style="margin-top:1.5rem"><legend data-i18n="se.data"></legend><button class="btn btn-danger" id="reset" type="button" data-i18n="se.reset"></button></fieldset></main>
+<script type="module">
+import { initPage, toast, confirmDialog } from './js/app.js';
+import * as S from './js/storage.js';
+import { t, setLang } from './js/translations.js';
+import { DIFFS } from './js/quests.js';
+if (initPage()) {
+  const $ = id => document.getElementById(id), s = S.get();
+  $('name').value = s.profile.name; $('major').value = s.profile.major; $('goals').value = s.profile.goals; $('mins').value = s.profile.studyMinutes;
+  $('diff').innerHTML = DIFFS.map(d => `<option value="${d}">${t('diff.' + d)}</option>`).join(''); $('diff').value = s.prefs.difficulty;
+  $('ch').innerHTML = ['procrastination', 'phone', 'time', 'consistency', 'understanding'].map(c => `<label><input type="checkbox" value="${c}" ${s.profile.challenges.includes(c) ? 'checked' : ''}> ${t('ch.' + c)}</label>`).join('');
+  $('lang').value = s.prefs.language; $('toasts').checked = s.prefs.notifications.toasts !== false;
+  $('f').onsubmit = e => {
+    e.preventDefault(); const v = id => $(id).value.trim(), m = +v('mins');
+    const errs = { name: !v('name'), major: !v('major'), goals: !v('goals'), mins: !(m >= 10 && m <= 240) };
+    document.querySelectorAll('[data-err]').forEach(x => { const k = x.dataset.err; x.textContent = errs[k] ? t(k === 'mins' ? 'err.minutes' : 'err.required') : ''; });
+    if (Object.values(errs).some(Boolean)) return;
+    const lang = v('lang'), changed = lang !== S.get().prefs.language;
+    S.update(st => { Object.assign(st.profile, { name: v('name'), major: v('major'), goals: v('goals'), studyMinutes: m, challenges: [...document.querySelectorAll('#ch input:checked')].map(c => c.value) });
+      st.prefs.difficulty = v('diff'); st.prefs.notifications.toasts = $('toasts').checked; });
+    if (changed) { setLang(lang); location.reload(); } else toast(t('se.saved'), 'success');
+  };
+  $('reset').onclick = async () => { if (await confirmDialog(t('se.resetConfirm'), { danger: true })) { S.reset(); location.href = 'onboarding.html'; } };
+}
+</script></body></html>

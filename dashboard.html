@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="overview">
+<main><div id="dash"></div></main>
+<script type="module">
+import { initPage, completeQuest } from './js/app.js';
+import * as S from './js/storage.js';
+import { t, lang } from './js/translations.js';
+import { levelInfo, currentStreak } from './js/gamification.js';
+import { card, query } from './js/quests.js';
+import { dateKey, esc } from './js/utils.js';
+if (initPage()) {
+  const root = document.getElementById('dash');
+  const render = () => {
+    const s = S.get(), i = levelInfo(s.progress.xp), pend = query({ status: 'pending' }).reverse().slice(0, 5);
+    const days = [...Array(7)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const key = dateKey(d);
+      return { l: d.toLocaleDateString(lang(), { weekday: 'short' }), xp: s.xpLog.filter(e => e.date === key).reduce((a, e) => a + e.amount, 0) }; });
+    const mx = Math.max(1, ...days.map(d => d.xp));
+    root.innerHTML = `<div class="page-head"><h1>${t('dash.hello', { name: esc(s.profile.name) })}</h1>
+      <p>${new Date().toLocaleDateString(lang(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} · ${t('dash.motivation')}</p></div>
+      <div class="stats">${[['dash.level', i.level], ['dash.totalxp', s.progress.xp], ['dash.streak', t('days', { n: currentStreak() })], ['dash.best', t('days', { n: s.progress.longestStreak })], ['dash.completed', s.quests.filter(q => q.status === 'done').length]]
+        .map(([k, v]) => `<div class="card stat"><span class="muted">${t(k)}</span><b>${v}</b></div>`).join('')}</div>
+      <div class="card"><div class="bar"><span style="width:${i.percent}%"></span></div><small class="muted">${t('top.xp', { a: i.xpIntoLevel, b: i.xpNeeded })}</small></div>
+      <div class="qa"><a class="btn btn-primary" href="generator.html">${t('qa.generate')}</a><a class="btn" href="focus.html">${t('qa.focus')}</a><a class="btn" href="materials.html">${t('qa.upload')}</a><a class="btn" href="achievements.html">${t('qa.ach')}</a></div>
+      <h2>${t('dash.today')}</h2><div class="grid stack">${pend.length ? pend.map(card).join('') : `<p class="muted">${t('dash.empty')}</p>`}</div>
+      <h2 style="margin-top:1.5rem">${t('dash.week')}</h2><div class="card week">${days.map(d => `<div title="${d.xp} XP"><i style="height:${Math.round(d.xp / mx * 100)}%"></i>${d.l}</div>`).join('')}</div>`;
+    root.querySelectorAll('[data-complete]').forEach(b => b.onclick = () => { completeQuest(b.dataset.complete); render(); });
+  };
+  render();
+}
+</script></body></html>

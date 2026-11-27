@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="stats">
+<main><div class="page-head"><h1 data-i18n="sp.title"></h1></div><div id="out"></div></main>
+<script type="module">
+import { initPage } from './js/app.js';
+import { t, lang } from './js/translations.js';
+import { compute } from './js/statistics.js';
+import { currentStreak } from './js/gamification.js';
+if (initPage()) {
+  const c = compute(), mx = Math.max(1, ...c.week.map(d => d.minutes));
+  const cards = [['sp.hours', c.hours], ['dash.completed', c.completed], ['dash.streak', t('days', { n: currentStreak() })], ['dash.best', t('days', { n: c.longest })], ['dash.totalxp', c.xp], ['sp.focus', c.focus]];
+  document.getElementById('out').innerHTML = `<div class="stats">${cards.map(([k, v]) => `<div class="card stat"><span class="muted">${t(k)}</span><b>${v}</b></div>`).join('')}</div>
+  <div class="card"><span class="muted">${t('sp.rate')}</span> <b>${c.rate}%</b><div class="bar" role="progressbar" aria-valuenow="${c.rate}" aria-valuemin="0" aria-valuemax="100"><span style="width:${c.rate}%"></span></div></div>
+  <h2 style="margin-top:1.5rem">${t('sp.weekly')}</h2><div class="card week">${c.week.map(d => `<div title="${d.minutes} min"><i style="height:${Math.round(d.minutes / mx * 100)}%"></i>${d.date.toLocaleDateString(lang(), { weekday: 'short' })}</div>`).join('')}</div>`;
+}
+</script></body></html>

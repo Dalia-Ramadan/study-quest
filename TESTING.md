@@ -1,0 +1,52 @@
+# Testing — Study Quest
+
+## What was actually run (automated, Node.js)
+- Quest XP (easy/medium/hard = 20/40/70), no duplicate rewards, level thresholds, streak start, stale-streak display.
+- First Quest and Quest Hunter achievements; achievement and level-up notifications stored.
+- Timer: start, pause, resume, 15 XP once per focus session, no XP for breaks, automatic break switch.
+- Statistics maths (completion rate, study hours, weekly minutes).
+- Upload validation (type, size, empty) and real TXT reading.
+- Generator output (count, unique titles).
+- Corrupted LocalStorage recovery.
+- Every HTML link and asset path resolves; every i18n key used exists in both languages; all JS and inline page scripts pass a syntax check.
+
+## NOT run (no browser was available)
+Visual layout, RTL rendering, responsive behavior, drag-and-drop, PDF/DOCX extraction with real files, animations, and real timer waiting. Please go through the checklist below.
+
+## Manual checklist
+Mark each item after trying it. Test in **English and Arabic**.
+
+**Landing / onboarding**
+- [ ] Landing buttons work; "Explore Features" scrolls
+- [ ] Empty onboarding shows validation errors; valid submit goes to the dashboard
+- [ ] Choosing "Phone distractions" adds a Digital Detox quest
+
+**Dashboard / quests**
+- [ ] Greeting, date, stats, weekly chart show real data
+- [ ] Completing a quest: toast, XP, topbar bar update; second click impossible
+- [ ] Level-up toast and badge pulse after enough XP
+- [ ] My Quests: each filter, each sort, expandable steps, empty state
+
+**Generator**
+- [ ] Demo label visible; empty subject is rejected
+- [ ] Generating twice for the same input gives different results; quests appear in My Quests
+
+**Materials**
+- [ ] Drag-and-drop and click-to-choose; keyboard (Enter/Space) opens the picker
+- [ ] `.txt`, `.pdf`, `.docx` extract text; `.exe` and >5 MB files show errors; scanned PDF shows "no text"
+- [ ] Remove works; AI notice is visible
+
+**Focus Room**
+- [ ] Start, pause, resume, reset, mode tabs; ring fills as time passes
+- [ ] Refresh mid-session keeps the countdown
+- [ ] Finished focus session gives +15 XP once; daily totals update
+
+**Achievements / statistics / settings**
+- [ ] Locked/unlocked states update; bell shows notification list and clears the dot
+- [ ] Statistics change after activity and match what you did
+- [ ] Settings save; language change persists; toast preference works; reset asks for confirmation
+
+**Layout**
+- [ ] Arabic: sidebar on the right, text right-aligned, icons and forms mirrored
+- [ ] Phone width (≈375px): sidebar opens from the menu button and closes with the dark area or Esc; nothing overflows
+- [ ] Keyboard Tab order and visible focus on all controls

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="quests">
+<main><div class="page-head"><h1 data-i18n="qp.title"></h1></div><div class="filters" id="filters"></div><div class="grid" id="list"></div></main>
+<script type="module">
+import { initPage, completeQuest } from './js/app.js';
+import { t } from './js/translations.js';
+import { card, query, CATS, DIFFS } from './js/quests.js';
+if (initPage()) {
+  const opts = (vals, p) => `<option value="">${t('f.all')}</option>` + vals.map(v => `<option value="${v}">${t(p + v)}</option>`).join('');
+  const sel = (id, label, inner) => `<div class="field"><label for="${id}">${label}</label><select id="${id}">${inner}</select></div>`;
+  document.getElementById('filters').innerHTML = sel('cat', t('f.category'), opts(CATS, 'cat.')) + sel('diff', t('f.difficulty'), opts(DIFFS, 'diff.')) +
+    sel('status', t('f.status'), `<option value="">${t('f.all')}</option><option value="pending">${t('st.pending')}</option><option value="done">${t('st.done')}</option>`) +
+    sel('sort', t('f.sort'), `<option value="">${t('f.none')}</option><option value="duration">${t('f.duration')}</option><option value="xp">${t('f.xp')}</option>`);
+  const render = () => {
+    const g = id => document.getElementById(id).value, l = query({ cat: g('cat'), diff: g('diff'), status: g('status'), sort: g('sort') });
+    document.getElementById('list').innerHTML = l.length ? l.map(card).join('') : `<p class="muted">${t('qp.empty')}</p>`;
+    document.querySelectorAll('[data-complete]').forEach(b => b.onclick = () => { completeQuest(b.dataset.complete); render(); });
+  };
+  document.getElementById('filters').onchange = render; render();
+}
+</script></body></html>

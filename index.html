@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="landing"><canvas id="sparks" aria-hidden="true"></canvas>
+<div class="land"><header><a class="brand" href="index.html"><i data-lucide="swords"></i><span data-i18n="app.name"></span></a>
+<button class="btn" id="lang" type="button" data-i18n-aria="top.language"><i data-lucide="languages"></i><span data-i18n="top.langName"></span></button></header>
+<main class="hero"><h1 data-i18n="l.title"></h1><p data-i18n="l.desc"></p>
+<div class="qa"><a class="btn btn-primary" id="cta" href="onboarding.html" data-i18n="l.cta"></a><a class="btn" href="#features" data-i18n="l.explore"></a></div></main>
+<section><h2 data-i18n="l.how"></h2><div class="grid" id="how"></div></section>
+<section id="features"><h2 data-i18n="l.features"></h2><div class="grid" id="feat"></div></section>
+<section class="card" style="text-align:center"><h2 data-i18n="l.final"></h2><a class="btn btn-primary" id="cta2" href="onboarding.html" data-i18n="l.cta"></a></section>
+<footer><p data-i18n="l.foot"></p></footer></div>
+<script type="module">
+import * as S from './js/storage.js';
+import { t, lang, setLang, applyLang, applyI18n } from './js/translations.js';
+S.init(); applyLang();
+const step = (i) => `<div class="card step"><b>${i}</b><h3>${t('l.s' + i)}</h3><p class="muted">${t('l.s' + i + 'd')}</p></div>`;
+const ic = ['wand-sparkles', 'book-open', 'timer', 'trophy', 'chart-column', 'smartphone-off'];
+document.getElementById('how').innerHTML = [1, 2, 3, 4].map(step).join('');
+document.getElementById('feat').innerHTML = ic.map((c, k) => `<div class="card feat"><i data-lucide="${c}"></i><h3>${t('l.f' + (k + 1))}</h3><p class="muted">${t('l.f' + (k + 1) + 'd')}</p></div>`).join('');
+applyI18n();
+if (S.get().profile.onboarded) for (const id of ['cta', 'cta2']) { const a = document.getElementById(id); a.href = 'dashboard.html'; a.textContent = t('l.open'); }
+document.getElementById('lang').onclick = () => { setLang(lang() === 'en' ? 'ar' : 'en'); location.reload(); };
+window.lucide?.createIcons();
+const cv = document.getElementById('sparks'), cx = cv.getContext('2d');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const fit = () => { cv.width = innerWidth; cv.height = innerHeight; }; fit(); addEventListener('resize', fit);
+  const P = Array.from({ length: 50 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.6 + .4, v: Math.random() * .3 + .1 }));
+  (function f() { cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = 'rgba(185,168,255,.55)';
+    for (const p of P) { p.y -= p.v; if (p.y < 0) { p.y = cv.height; p.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); } requestAnimationFrame(f); })();
+}
+</script></body></html>

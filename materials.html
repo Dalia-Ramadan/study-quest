@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/pages.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="materials">
+<main><div class="page-head"><h1 data-i18n="mat.title"></h1></div>
+<div class="drop" id="drop" role="button" tabindex="0"><i data-lucide="upload"></i><p data-i18n="mat.drop"></p><small class="muted" data-i18n="mat.formats"></small>
+<input id="file" type="file" accept=".pdf,.txt,.docx" class="sr-only" tabindex="-1"></div>
+<p id="status" role="status" class="muted" style="margin-top:.75rem"></p><p class="demo" data-i18n="mat.ai"></p>
+<h2 data-i18n="mat.list"></h2><div class="grid stack" id="list"></div></main>
+<script type="module">
+import { initPage, toast } from './js/app.js';
+import * as S from './js/storage.js';
+import { t } from './js/translations.js';
+import { validate, extract, ext, fmtSize } from './js/materials.js';
+import { uid, esc } from './js/utils.js';
+if (initPage()) {
+  const $ = id => document.getElementById(id), status = $('status');
+  const render = () => {
+    const l = S.get().materials; $('list').innerHTML = l.length ? [...l].reverse().map(m => `<article class="card mat"><div class="qhead"><h3>${esc(m.name)}</h3><span class="tag">${m.type.toUpperCase()}</span></div>
+      <div class="meta"><span>${fmtSize(m.size)}</span><span>${t('mat.words', { n: m.words })}</span><span class="d-easy">${t('mat.extracted')}</span></div>
+      <small class="muted">${t('mat.preview')}</small><pre>${esc(m.textPreview)}</pre><button class="btn" data-rm="${m.id}">${t('mat.remove')}</button></article>`).join('') : `<p class="muted">${t('mat.empty')}</p>`;
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.update(s => { s.materials = s.materials.filter(m => m.id !== b.dataset.rm); }); toast(t('mat.removed')); render(); });
+  };
+  const fail = k => { status.className = 'error-msg'; status.textContent = t(k); };
+  async function handle(file) {
+    status.className = 'muted'; const bad = validate(file); if (bad) return fail(bad);
+    status.textContent = t('mat.reading', { name: file.name });
+    try {
+      const text = await extract(file); if (!text.trim()) return fail('mat.err.noText');
+      S.update(s => { s.materials.push({ id: uid('m'), name: file.name, type: ext(file.name), size: file.size, status: 'extracted', words: text.trim().split(/\s+/).length, textPreview: text.trim().slice(0, 1200), addedAt: new Date().toISOString() }); });
+      status.textContent = ''; toast(t('mat.extracted'), 'success'); render();
+    } catch (e) { fail(String(e.message).startsWith('mat.') ? e.message : 'mat.err.read'); }
+  }
+  const drop = $('drop'), input = $('file');
+  drop.onclick = () => input.click(); drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } };
+  input.onchange = () => { if (input.files[0]) handle(input.files[0]); input.value = ''; };
+  ['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handle(e.dataTransfer.files[0]); });
+  render();
+}
+</script></body></html>
