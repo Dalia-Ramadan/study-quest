@@ -66,7 +66,7 @@ Rules and values: Easy 20 XP, Medium 40, Hard 70, completed Pomodoro 15. XP need
 | TXT / PDF / DOCX text extraction | Working in the browser (PDF/DOCX use CDN libraries) |
 | Study tools: summary, flashcards, fill-in-the-blank exam (XP on pass) | Working, **automatic (not AI)**: frequency-based, runs in the browser |
 | **Quest generator** | **Demo only.** Rule-based templates, not an AI |
-| AI summaries and AI exams (Gemini free tier) | **Optional.** Needs the server in `server/` deployed and `js/config.js` set; otherwise the buttons are hidden |
+| AI summaries and AI exams (Gemini free tier) | **Optional.** Needs the Cloudflare Worker in `worker/` deployed and `js/config.js` set; otherwise the buttons are hidden |
 | Accounts, sync across devices | Not implemented |
 
 ## Adding a real AI backend later
@@ -81,4 +81,4 @@ Never put API keys in front-end code. Build a small Node.js/Express server that 
 See `PROJECT_STATUS.md` and `TESTING.md`.
 
 ## AI backend
-See `server/README.md`. The website works fully without it; AI buttons appear only after `API_BASE` is set. On the free Gemini tier Google may use submitted content to improve its products, so the website asks for consent before each session of AI use.
+The AI API lives in `worker/worker.js` (one file, Cloudflare Workers free plan, no card). See `worker/README.md` for deployment. The website works fully without it; AI buttons appear only after `API_BASE` is set. On the free Gemini tier Google may use submitted content to improve its products, so the website asks for consent before each session of AI use.

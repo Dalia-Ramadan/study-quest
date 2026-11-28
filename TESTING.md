@@ -49,7 +49,7 @@ Mark each item after trying it. Test in **English and Arabic**.
 - [ ] Same in Arabic with an Arabic file
 
 **AI tools (only after the server is deployed and API_BASE is set)**
-- [ ] `<server>/api/health` shows configured:true
+- [ ] `<worker-url>/api/health` shows configured:true
 - [ ] AI summary and AI exam buttons appear; a consent dialog shows once
 - [ ] AI summary returns bullets; AI exam returns 4-option questions and gives XP once per material like the automatic exam
 - [ ] With the server stopped or limits reached, a warning appears and the automatic version is shown

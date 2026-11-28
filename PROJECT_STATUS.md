@@ -116,3 +116,10 @@ Tokens as CSS variables: bg `#0a0d1a`, surface `#12172b`, card `#1a2038`, primar
 - Added optional AI backend (server/): Express + Gemini free tier, endpoints summarize/exam, validation, CORS/origin check, per-IP rate limit, daily cap. Backend logic tested with 29 automated checks against a MOCKED Gemini API; NOT tested against the real Gemini API (no key available while building). Default model id may need changing to a free model from AI Studio.
 - Website: js/config.js (API_BASE empty = AI off), js/ai.js, AI buttons on Materials with consent dialog and fallback to the automatic tools.
 - Next: Zizo chat endpoint, optional second provider as fallback.
+
+## Update v1.4
+- Added worker/worker.js: the same AI API as a single-file Cloudflare Worker (no dependencies, free plan, no card). Render asked the owner for a card, so Workers is the recommended host. 35 automated checks pass against a MOCKED Gemini API (same style as server/); not tested on real Cloudflare or real Gemini.
+- Limits: per-IP limit and daily cap are per-instance in memory unless a KV namespace named LIMITS is bound.
+
+## Update v1.5
+- Removed server/ (Express/Render version). Render asked for a payment card; the Cloudflare Worker in worker/ is the only AI backend now.
