@@ -8,3 +8,4 @@
 .xp-chip .bar{display:none}
 }
 @media (max-width:480px){main{padding:1rem .75rem 2rem}.topbar{gap:.5rem;padding-inline:.75rem}.lang-label{display:none}}
+@media (max-width:480px){.mascot-btn{width:52px}.bubble{max-width:180px}}

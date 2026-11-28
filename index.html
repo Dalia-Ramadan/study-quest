@@ -4,7 +4,7 @@
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="landing"><canvas id="sparks" aria-hidden="true"></canvas>
 <div class="land"><header><a class="brand" href="index.html"><i data-lucide="swords"></i><span data-i18n="app.name"></span></a>
 <button class="btn" id="lang" type="button" data-i18n-aria="top.language"><i data-lucide="languages"></i><span data-i18n="top.langName"></span></button></header>
-<main class="hero"><h1 data-i18n="l.title"></h1><p data-i18n="l.desc"></p>
+<main class="hero"><div id="hero-mascot" class="float"></div><h1 data-i18n="l.title"></h1><p data-i18n="l.desc"></p>
 <div class="qa"><a class="btn btn-primary" id="cta" href="onboarding.html" data-i18n="l.cta"></a><a class="btn" href="#features" data-i18n="l.explore"></a></div></main>
 <section><h2 data-i18n="l.how"></h2><div class="grid" id="how"></div></section>
 <section id="features"><h2 data-i18n="l.features"></h2><div class="grid" id="feat"></div></section>
@@ -18,6 +18,8 @@ const step = (i) => `<div class="card step"><b>${i}</b><h3>${t('l.s' + i)}</h3><
 const ic = ['wand-sparkles', 'book-open', 'timer', 'trophy', 'chart-column', 'smartphone-off'];
 document.getElementById('how').innerHTML = [1, 2, 3, 4].map(step).join('');
 document.getElementById('feat').innerHTML = ic.map((c, k) => `<div class="card feat"><i data-lucide="${c}"></i><h3>${t('l.f' + (k + 1))}</h3><p class="muted">${t('l.f' + (k + 1) + 'd')}</p></div>`).join('');
+import { svg } from './js/mascot.js';
+document.getElementById('hero-mascot').innerHTML = svg('happy');
 applyI18n();
 if (S.get().profile.onboarded) for (const id of ['cta', 'cta2']) { const a = document.getElementById(id); a.href = 'dashboard.html'; a.textContent = t('l.open'); }
 document.getElementById('lang').onclick = () => { setLang(lang() === 'en' ? 'ar' : 'en'); location.reload(); };

@@ -129,3 +129,17 @@ Object.assign(dict.ar, {
   'se.dark': 'السمة الداكنة (السمة الوحيدة في هذه النسخة)', 'se.lang': 'اللغة', 'se.toasts': 'إظهار الإشعارات المنبثقة', 'se.reset': 'إعادة ضبط البيانات التجريبية',
   'se.resetConfirm': 'سيؤدي هذا إلى حذف كل تقدمك وإعداداتك، ولا يمكن التراجع عنه.', 'se.diff': 'الصعوبة الافتراضية', 'se.reset.done': 'تمت إعادة ضبط البيانات.'
 });
+
+export const daysText = n => lang() === 'ar' ? (n === 0 ? '0 يوم' : n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`) : `${n} ${n === 1 ? 'day' : 'days'}`;
+Object.assign(dict.en, {
+  'lv.title': 'LEVEL UP!', 'lv.sub': 'You reached level {n}', 'lv.go': 'Keep going', 'mas.label': 'Tip from {name}',
+  'mas.t0': '{name} here! No active quests right now. Generate a new one and let us go.', 'mas.t1': '{name} here! You have {n} active quests. Pick one and finish it today.',
+  'mas.t2': '{xp} XP to reach level {n}. You can do it!', 'mas.t3': 'Put your phone in another room for one focus session.',
+  'mas.t4': 'Short sessions count. Even 25 focused minutes earns XP.', 'mas.t5': 'Stuck? Do just the first step of the quest.', 'mas.t6': 'Your streak is {n} days. Keep it alive!'
+});
+Object.assign(dict.ar, {
+  'lv.title': 'مستوى جديد!', 'lv.sub': 'وصلت إلى المستوى {n}', 'lv.go': 'كمّل', 'mas.label': 'نصيحة من {name}',
+  'mas.t0': 'أنا {name}! مفيش مهام نشطة دلوقتي. ولّدي مهمة جديدة وهيّا بينا.', 'mas.t1': 'أنا {name}! عندك {n} مهام نشطة. اختاري واحدة وخلّصيها النهارده.',
+  'mas.t2': 'باقي {xp} نقطة وتوصلي للمستوى {n}. تقدري!', 'mas.t3': 'حطي موبايلك في أوضة تانية طول جلسة تركيز واحدة.',
+  'mas.t4': 'الجلسات القصيرة بتحسب. حتى 25 دقيقة تركيز بتجيب نقاط.', 'mas.t5': 'واقفة؟ اعملي أول خطوة بس من المهمة.', 'mas.t6': 'تتابعك {n} أيام. حافظي عليه!'
+});

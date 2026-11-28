@@ -6,7 +6,7 @@
 <script type="module">
 import { initPage, completeQuest } from './js/app.js';
 import * as S from './js/storage.js';
-import { t, lang } from './js/translations.js';
+import { t, lang, daysText } from './js/translations.js';
 import { levelInfo, currentStreak } from './js/gamification.js';
 import { card, query } from './js/quests.js';
 import { dateKey, esc } from './js/utils.js';
@@ -19,7 +19,7 @@ if (initPage()) {
     const mx = Math.max(1, ...days.map(d => d.xp));
     root.innerHTML = `<div class="page-head"><h1>${t('dash.hello', { name: esc(s.profile.name) })}</h1>
       <p>${new Date().toLocaleDateString(lang(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} · ${t('dash.motivation')}</p></div>
-      <div class="stats">${[['dash.level', i.level], ['dash.totalxp', s.progress.xp], ['dash.streak', t('days', { n: currentStreak() })], ['dash.best', t('days', { n: s.progress.longestStreak })], ['dash.completed', s.quests.filter(q => q.status === 'done').length]]
+      <div class="stats">${[['dash.level', i.level], ['dash.totalxp', s.progress.xp], ['dash.streak', daysText(currentStreak())], ['dash.best', daysText(s.progress.longestStreak)], ['dash.completed', s.quests.filter(q => q.status === 'done').length]]
         .map(([k, v]) => `<div class="card stat"><span class="muted">${t(k)}</span><b>${v}</b></div>`).join('')}</div>
       <div class="card"><div class="bar"><span style="width:${i.percent}%"></span></div><small class="muted">${t('top.xp', { a: i.xpIntoLevel, b: i.xpNeeded })}</small></div>
       <div class="qa"><a class="btn btn-primary" href="generator.html">${t('qa.generate')}</a><a class="btn" href="focus.html">${t('qa.focus')}</a><a class="btn" href="materials.html">${t('qa.upload')}</a><a class="btn" href="achievements.html">${t('qa.ach')}</a></div>

@@ -22,3 +22,16 @@ dialog .actions{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.25r
 input,select,textarea{background:#0d1124;color:var(--text);border:1px solid var(--line);border-radius:var(--r-sm);padding:.6rem .8rem;font:inherit}
 .error-msg{color:var(--err);font-size:.875rem}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mascot{width:100%;height:auto;overflow:visible}
+.mascot-widget{position:fixed;inset-block-end:1rem;inset-inline-start:1rem;z-index:25;display:flex;align-items:flex-end;gap:.5rem;pointer-events:none}
+.mascot-widget>*{pointer-events:auto}
+.mascot-btn{width:72px;background:none;border:0;cursor:pointer;padding:0;transition:transform .2s}.mascot-btn:hover{transform:translateY(-4px) rotate(-4deg)}
+.bubble{max-width:240px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:.6rem .8rem;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .25s}
+.levelup{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(5,7,15,.82);backdrop-filter:blur(4px)}
+.levelup canvas{position:absolute;inset:0;pointer-events:none}
+.lv-card{position:relative;text-align:center;display:grid;gap:.4rem;justify-items:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.lv-card .mascot{width:150px}.lv-card h2{font-size:2rem;color:var(--warn)}
+.lv-num{font-size:5rem;font-weight:700;line-height:1;background:linear-gradient(var(--lav),var(--magic));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.float{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+#hero-mascot{width:150px;margin:0 auto 1rem}

@@ -2,7 +2,7 @@ import * as S from './storage.js';
 import { XP, awardXP, touchStreak } from './gamification.js';
 import { check } from './achievements.js';
 import { uid, esc } from './utils.js';
-import { t } from './translations.js';
+import { t, lang } from './translations.js';
 export const CATS = ['studying', 'revision', 'assignments', 'reading', 'programming', 'personal', 'detox'];
 export const DIFFS = ['easy', 'medium', 'hard'];
 export function add(list) {
@@ -24,10 +24,10 @@ export function query({ cat, diff, status, sort } = {}) {
   return l;
 }
 export const card = q => {
-  const done = q.status === 'done';
-  return `<article class="card quest ${q.status}"><div class="qhead"><h3>${esc(q.title)}</h3><span class="tag">${t('cat.' + q.category)}</span></div>
-  <p class="muted">${esc(q.description)}</p>
+  const done = q.status === 'done', x = q.tr?.[lang()] || q;
+  return `<article class="card quest ${q.status}"><div class="qhead"><h3>${esc(x.title)}</h3><span class="tag">${t('cat.' + q.category)}</span></div>
+  <p class="muted">${esc(x.description)}</p>
   <div class="meta"><span class="tag d-${q.difficulty}">${t('diff.' + q.difficulty)}</span><span>${t('q.minutes', { n: q.durationMin })}</span><span>${t('q.xp', { n: q.xp })}</span><span>${t(done ? 'st.done' : 'st.pending')}</span></div>
-  ${q.steps.length ? `<details><summary>${t('q.steps')}</summary><ol>${q.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
+  ${x.steps.length ? `<details><summary>${t('q.steps')}</summary><ol>${x.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
   <button class="btn ${done ? '' : 'btn-primary'}" data-complete="${q.id}" ${done ? 'disabled' : ''}>${t(done ? 'q.completed' : 'q.complete')}</button></article>`;
 };

@@ -33,9 +33,10 @@ export function generate({ subject, goal, minutes, difficulty, count, type }) {
   const factor = { easy: .8, medium: 1, hard: 1.25 }[difficulty] || 1, base = clamp(Math.round(minutes / count / 5) * 5, 10, 120);
   const fill = x => x.replace(/\{s\}/g, s).replace(/\{g\}/g, g);
   return Array.from({ length: count }, (_, i) => {
-    const c = pool[i % pool.length], tp = T[c], k = Math.floor(i / pool.length);
-    return { title: fill(tp.t[(k + i) % tp.t.length][L]), description: fill(tp.d[L]), steps: pick(tp.s)[L].map(fill),
-      category: c, difficulty, durationMin: clamp(Math.round(base * factor / 5) * 5, 10, 150) };
+    const c = pool[i % pool.length], tp = T[c], k = Math.floor(i / pool.length), set = pick(tp.s), ti = tp.t[(k + i) % tp.t.length];
+    const tr = [0, 1].map(l => ({ title: fill(ti[l]), description: fill(tp.d[l]), steps: set[l].map(fill) }));
+    // tr holds both languages so a quest displays in whichever language the UI uses.
+    return { ...tr[L], tr: { en: tr[0], ar: tr[1] }, category: c, difficulty, durationMin: clamp(Math.round(base * factor / 5) * 5, 10, 150) };
   });
 }
 export const generateQuests = async input => generate(input);

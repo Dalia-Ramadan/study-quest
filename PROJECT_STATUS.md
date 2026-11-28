@@ -98,3 +98,10 @@ Tokens as CSS variables: bg `#0a0d1a`, surface `#12172b`, card `#1a2038`, primar
 - Fully functional: everything except AI. Generator is rule-based (demo label), TXT/PDF/DOCX text extraction (client-side), timer, XP/levels/streaks/achievements, stats, i18n, settings/reset.
 - Needs backend/AI later: real quest generation, summaries/flashcards/quizzes from materials, auth, sync. API keys only on server (Node/Express).
 - Note: ES modules require a server (VS Code Live Server), not `file://`.
+
+## Update v1.1
+- Added mascot (js/mascot.js): original character inspired by a toy figure; tip bubble widget on app pages (rule-based tips, NOT an AI chatbot); hero on landing.
+- Level-up is now a full-screen celebration (confetti + mascot), respects prefers-reduced-motion.
+- Fixed: quests stored with both languages (tr.en / tr.ar) so the UI never mixes languages; old quests created before this update keep their original language.
+- Fixed: Arabic day plurals (يوم واحد / يومان / 5 أيام / 12 يومًا).
+- Planned: Node/Express backend (chatbot, summaries, exam generator), daily boss quest, mascot evolution by level.

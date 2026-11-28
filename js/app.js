@@ -2,6 +2,7 @@ import * as Storage from './storage.js';
 import { t, lang, applyLang, applyI18n } from './translations.js';
 import { renderShell, refreshTop } from './navigation.js';
 import { complete } from './quests.js';
+import { svg, mountWidget } from './mascot.js';
 import { tick } from './timer.js';
 import { esc } from './utils.js';
 
@@ -27,23 +28,23 @@ export function initPage() {
   renderShell(document.body.dataset.page);
   applyI18n();
   document.addEventListener('sq:notifications', showNotifications);
+  mountWidget();
   const f = tick(); if (f) announceFocus(f);
   return true;
 }
 export function announceFocus(r) {
   if (!r.xp) return;
   toast(t('fo.done', { n: r.xp }), 'success');
-  if (r.leveledUp) toast(t('q.levelup', { n: r.level }), 'success');
+  if (r.leveledUp) celebrateLevel(r.level);
   r.ach.forEach(a => toast(t('ach.unlocked', { name: t('ach.' + a) }), 'success'));
   refreshTop();
 }
 export function completeQuest(id) {
   const r = complete(id); if (!r) return;
   toast(t('q.done', { n: r.xp }), 'success');
-  if (r.leveledUp) toast(t('q.levelup', { n: r.level }), 'success');
+  if (r.leveledUp) celebrateLevel(r.level);
   r.ach.forEach(a => toast(t('ach.unlocked', { name: t('ach.' + a) }), 'success'));
   refreshTop();
-  if (r.leveledUp) document.querySelector('.badge-lvl')?.classList.add('pulse');
 }
 
 const nText = n => n.type === 'ach' ? t('ach.unlocked', { name: t('ach.' + n.ref) }) : t('q.levelup', { n: n.ref });
@@ -56,4 +57,26 @@ function showNotifications() {
   Storage.update(s => s.notifications.forEach(n => { n.read = true; }));
   document.querySelector('.topbar .dot')?.remove();
   document.body.append(d); d.showModal();
+}
+
+export function celebrateLevel(level) {
+  const o = document.createElement('div'); o.className = 'levelup'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', t('lv.title'));
+  o.innerHTML = `<canvas aria-hidden="true"></canvas><div class="lv-card">${svg('cheer')}<h2>${t('lv.title')}</h2><div class="lv-num">${level}</div><p>${t('lv.sub', { n: level })}</p><button class="btn btn-primary">${t('lv.go')}</button></div>`;
+  document.body.append(o);
+  const btn = o.querySelector('button'), onKey = e => { if (e.key === 'Escape') close(); };
+  const close = () => { o.remove(); document.removeEventListener('keydown', onKey); };
+  btn.onclick = close; document.addEventListener('keydown', onKey); btn.focus();
+  refreshTop();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) confetti(o.querySelector('canvas'));
+}
+function confetti(cv) {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cx = cv.getContext('2d'), cols = ['#7c5cff', '#b9a8ff', '#5cc8ff', '#fbbf24', '#4ade80'], rnd = Math.random;
+  const P = Array.from({ length: 130 }, () => ({ x: rnd() * cv.width, y: -rnd() * cv.height * .6, w: 6 + rnd() * 6, h: 8 + rnd() * 8, vy: 2 + rnd() * 3, vx: rnd() * 2 - 1, r: rnd() * 6, vr: rnd() * .4 - .2, c: cols[Math.floor(rnd() * cols.length)] }));
+  let f = 0;
+  (function draw() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of P) { p.x += p.vx; p.y += p.vy; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); }
+    if (++f < 320 && cv.isConnected) requestAnimationFrame(draw);
+  })();
 }
