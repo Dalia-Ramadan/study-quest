@@ -12,7 +12,7 @@ export const dict = {
   ar: {
     'app.name': 'ستادي كويست', 'nav.overview': 'نظرة عامة', 'nav.quests': 'مهامي', 'nav.generator': 'مولّد المهام الذكي',
     'nav.materials': 'المواد الدراسية', 'nav.focus': 'غرفة التركيز', 'nav.achievements': 'الإنجازات', 'nav.stats': 'الإحصائيات', 'nav.settings': 'الإعدادات',
-    'top.level': 'المستوى {n}', 'top.xp': '{a} / {b} نقطة', 'top.notifications': 'الإشعارات', 'top.language': 'تغيير اللغة', 'top.langName': 'English',
+    'top.level': 'المستوى {n}', 'top.xp': '{a} من {b} نقطة', 'top.notifications': 'الإشعارات', 'top.language': 'تغيير اللغة', 'top.langName': 'English',
     'top.profile': 'الملف الشخصي', 'top.menu': 'فتح القائمة', 'top.guest': 'مغامر', 'notif.none': 'لا توجد إشعارات جديدة.',
     'common.ok': 'حسنًا', 'common.cancel': 'إلغاء', 'common.confirm': 'تأكيد',
     'dash.title': 'الأساس جاهز', 'dash.desc': 'التصميم المشترك واللغة والتخزين يعملون. لوحة التحكم تُبنى في المرحلة الثالثة.',

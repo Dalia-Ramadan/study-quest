@@ -4,7 +4,7 @@
 [dir=rtl] .sidebar{transform:translateX(100%)}
 .shell.nav-open .sidebar{transform:none}
 .shell.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(5,7,15,.6);z-index:35}
-.menu-btn{display:inline-flex}
+.btn.menu-btn{display:inline-flex}
 .xp-chip .bar{display:none}
 }
 @media (max-width:480px){main{padding:1rem .75rem 2rem}.topbar{gap:.5rem;padding-inline:.75rem}.lang-label{display:none}}
