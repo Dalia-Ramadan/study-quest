@@ -15,7 +15,7 @@ import * as S from './js/storage.js';
 import { t, lang, setLang, applyLang, applyI18n } from './js/translations.js';
 S.init(); applyLang();
 const step = (i) => `<div class="card step"><b>${i}</b><h3>${t('l.s' + i)}</h3><p class="muted">${t('l.s' + i + 'd')}</p></div>`;
-const ic = ['wand-sparkles', 'book-open', 'timer', 'trophy', 'chart-column', 'smartphone-off'];
+const ic = ['wand-sparkles', 'book-open', 'timer', 'trophy', 'chart-column', 'phone-off'];
 document.getElementById('how').innerHTML = [1, 2, 3, 4].map(step).join('');
 document.getElementById('feat').innerHTML = ic.map((c, k) => `<div class="card feat"><i data-lucide="${c}"></i><h3>${t('l.f' + (k + 1))}</h3><p class="muted">${t('l.f' + (k + 1) + 'd')}</p></div>`).join('');
 import { svg } from './js/mascot.js';

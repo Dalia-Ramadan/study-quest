@@ -27,3 +27,4 @@
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}.tabs .btn[aria-pressed=true]{background:var(--primary);border-color:transparent}
 fieldset{border:1px solid var(--line);border-radius:var(--r-md);padding:1rem;display:grid;gap:.75rem}legend{padding-inline:.5rem;color:var(--lav)}
 .nlist{list-style:none;padding:0;display:grid;gap:.6rem;margin-top:.75rem;max-height:50vh;overflow:auto}.nlist li{padding-inline-start:.6rem;border-inline-start:3px solid transparent}.nlist li.unread{border-inline-start-color:var(--warn)}
+#how{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
