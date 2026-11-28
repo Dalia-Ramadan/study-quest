@@ -23,7 +23,7 @@ function tips() {
 let idx = 0, timer;
 export function mountWidget() {
   const w = document.createElement('div'); w.className = 'mascot-widget';
-  w.innerHTML = `<button class="mascot-btn" type="button" aria-label="${t('mas.label', { name: NAME[lang()] })}">${svg()}</button><div class="bubble" role="status" hidden></div>`;
+  w.innerHTML = `<div class="bubble" role="status" hidden></div><button class="mascot-btn" type="button" aria-label="${t('mas.label', { name: NAME[lang()] })}">${svg()}</button>`;
   document.body.append(w);
   const bub = w.querySelector('.bubble');
   const show = () => { const l = tips(); bub.textContent = l[idx++ % l.length]; bub.hidden = false; clearTimeout(timer); timer = setTimeout(() => { bub.hidden = true; }, 6000); };
