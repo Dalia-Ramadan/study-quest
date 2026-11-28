@@ -22,7 +22,7 @@
 .drop:hover,.drop.over{border-color:var(--primary);background:rgba(124,92,255,.1)}.drop i{width:36px;height:36px;color:var(--lav)}
 .mat{display:flex;flex-direction:column;gap:.5rem}.mat pre{white-space:pre-wrap;max-height:140px;overflow:auto;background:#0d1124;padding:.6rem;border-radius:var(--r-sm);font:inherit;font-size:.85rem;color:var(--muted)}
 .focus{display:grid;place-items:center;gap:1rem;text-align:center}.ring{position:relative;width:min(300px,80vw)}.ring svg{width:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:6}.ring .bg{stroke:#0d1124}.ring .fg{stroke:var(--primary);stroke-linecap:round;filter:drop-shadow(0 0 6px var(--primary));transition:stroke-dashoffset .3s linear}
+.ring circle{fill:none;stroke-width:6}.ring .bg{stroke:#2a3150}.ring .fg{stroke:var(--primary);stroke-linecap:round;filter:drop-shadow(0 0 6px var(--primary));transition:stroke-dashoffset .3s linear}
 .ring .t{position:absolute;inset:0;display:grid;place-content:center}.ring b{font-size:3rem;font-variant-numeric:tabular-nums}
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}.tabs .btn[aria-pressed=true]{background:var(--primary);border-color:transparent}
 fieldset{border:1px solid var(--line);border-radius:var(--r-md);padding:1rem;display:grid;gap:.75rem}legend{padding-inline:.5rem;color:var(--lav)}
