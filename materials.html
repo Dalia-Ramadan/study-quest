@@ -6,28 +6,101 @@
 <div class="drop" id="drop" role="button" tabindex="0"><i data-lucide="upload"></i><p data-i18n="mat.drop"></p><small class="muted" data-i18n="mat.formats"></small>
 <input id="file" type="file" accept=".pdf,.txt,.docx" class="sr-only" tabindex="-1"></div>
 <p id="status" role="status" class="muted" style="margin-top:.75rem"></p><p class="demo" data-i18n="mat.ai"></p>
-<h2 data-i18n="mat.list"></h2><div class="grid stack" id="list"></div></main>
+<div id="tool" class="stack"></div>
+<h2 data-i18n="mat.list" style="margin-top:1.5rem"></h2><div class="grid stack" id="list"></div></main>
 <script type="module">
-import { initPage, toast } from './js/app.js';
+import { initPage, toast, celebrateLevel, confirmDialog } from './js/app.js';
 import * as S from './js/storage.js';
 import { t } from './js/translations.js';
 import { validate, extract, ext, fmtSize } from './js/materials.js';
+import { summarize, makeQuestions, MAX_CHARS } from './js/study-tools.js';
+import { awardXP, touchStreak } from './js/gamification.js';
+import { check } from './js/achievements.js';
+import { refreshTop } from './js/navigation.js';
 import { uid, esc } from './js/utils.js';
+import { aiEnabled, aiSummary, aiExam } from './js/ai.js';
 if (initPage()) {
   const $ = id => document.getElementById(id), status = $('status');
+  let active = null, deck = [], idx = 0, flipped = false, exam = [], aiBullets = [], consented = false;
+  const find = id => S.get().materials.find(m => m.id === id);
   const render = () => {
-    const l = S.get().materials; $('list').innerHTML = l.length ? [...l].reverse().map(m => `<article class="card mat"><div class="qhead"><h3>${esc(m.name)}</h3><span class="tag">${m.type.toUpperCase()}</span></div>
+    const l = S.get().materials;
+    $('list').innerHTML = l.length ? [...l].reverse().map(m => `<article class="card mat"><div class="qhead"><h3>${esc(m.name)}</h3><span class="tag">${m.type.toUpperCase()}</span></div>
       <div class="meta"><span>${fmtSize(m.size)}</span><span>${t('mat.words', { n: m.words })}</span><span class="d-easy">${t('mat.extracted')}</span></div>
-      <small class="muted">${t('mat.preview')}</small><pre>${esc(m.textPreview)}</pre><button class="btn" data-rm="${m.id}">${t('mat.remove')}</button></article>`).join('') : `<p class="muted">${t('mat.empty')}</p>`;
-    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.update(s => { s.materials = s.materials.filter(m => m.id !== b.dataset.rm); }); toast(t('mat.removed')); render(); });
+      <small class="muted">${t('mat.preview')}</small><pre>${esc(m.textPreview)}</pre>
+      <div class="qa" style="margin:0">${m.text ? ['summary', 'cards', 'exam', ...(aiEnabled() ? ['aisummary', 'aiexam'] : [])].map(k => `<button class="btn btn-primary" data-tool="${k}" data-id="${m.id}">${t('tool.' + k)}</button>`).join('') : `<small class="muted">${t('tool.noText')}</small>`}
+      <button class="btn" data-rm="${m.id}">${t('mat.remove')}</button></div></article>`).join('') : `<p class="muted">${t('mat.empty')}</p>`;
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.update(s => { s.materials = s.materials.filter(m => m.id !== b.dataset.rm); }); if (active?.id === b.dataset.rm) active = null; toast(t('mat.removed')); render(); });
+    document.querySelectorAll('[data-tool]').forEach(b => b.onclick = async () => {
+      const m = find(b.dataset.id), k = b.dataset.tool; active = { id: m.id, tool: k }; idx = 0; flipped = false;
+      if (k === 'cards') deck = makeQuestions(m.text, 12);
+      if (k === 'exam') exam = makeQuestions(m.text, 8);
+      if (k === 'aisummary' || k === 'aiexam') {
+        if (!consented) { consented = await confirmDialog(t('ai.consent')); if (!consented) { active = null; return renderTool(); } }
+        $('tool').innerHTML = `<div class="card"><p class="muted">${t('ai.loading')}</p></div>`;
+        try { if (k === 'aisummary') aiBullets = await aiSummary(m.text); else exam = await aiExam(m.text, 8); }
+        catch (e) {   // limits, network or bad output: say so and fall back to the automatic version
+          toast(t(String(e.message).startsWith('ai.') ? e.message : 'ai.err.generic') + ' ' + t('ai.fallback'), 'warn');
+          active.tool = k === 'aisummary' ? 'summary' : 'exam'; if (k === 'aiexam') exam = makeQuestions(m.text, 8);
+        }
+      }
+      renderTool(); $('tool').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    renderTool();
   };
+  function renderTool() {
+    const box = $('tool'), m = active && find(active.id);
+    if (!m) { box.innerHTML = ''; return; }
+    const k = active.tool, short = `<p class="muted">${t('tool.short')}</p>`; let body = '';
+    if (k === 'summary') { const l = summarize(m.text); body = l.length ? `<ol>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : short; }
+    else if (k === 'aisummary') body = aiBullets.length ? `<ul>${aiBullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">${t('ai.badge')}</p>` : short;
+    else if (k === 'cards') body = deck.length ? `<div class="card flash">${esc(flipped ? deck[idx].answer + ' — ' + deck[idx].sentence : deck[idx].prompt)}</div>
+      <div class="qa"><button class="btn" data-prev ${idx ? '' : 'disabled'}>${t('tool.prev')}</button><button class="btn btn-primary" data-flip>${t('tool.flip')}</button><button class="btn" data-next ${idx < deck.length - 1 ? '' : 'disabled'}>${t('tool.next')}</button></div>
+      <small class="muted">${t('tool.counter', { a: idx + 1, b: deck.length })}</small>` : short;
+    else body = exam.length ? `${k === 'aiexam' ? `<p class="muted">${t('ai.badge')}</p>` : ''}<p class="muted">${t('ex.hint')}</p><form id="exf" novalidate>${exam.map((q, i) => `<fieldset class="qx"><legend>${t('ex.q', { n: i + 1 })}</legend><p>${esc(q.prompt)}</p>
+      ${q.options.map((o, j) => `<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
+      <button class="btn btn-primary" id="subm">${t('ex.submit')}</button><div id="res"></div></form>` : short;
+    box.innerHTML = `<div class="card"><div class="qhead"><h2>${esc(m.name)} · ${t('tool.' + k)}</h2><button class="btn" data-close>${t('ex.close')}</button></div>
+      <p class="muted">${t('tool.auto')}</p>${m.truncated ? `<p class="muted">${t('tool.trunc')}</p>` : ''}${body}</div>`;
+    box.querySelector('[data-close]').onclick = () => { active = null; renderTool(); };
+    const go = d => { idx += d; flipped = false; renderTool(); };
+    box.querySelector('[data-prev]')?.addEventListener('click', () => go(-1));
+    box.querySelector('[data-next]')?.addEventListener('click', () => go(1));
+    box.querySelector('[data-flip]')?.addEventListener('click', () => { flipped = !flipped; renderTool(); });
+    if ((k === 'exam' || k === 'aiexam') && exam.length) $('exf').onsubmit = e => {
+      e.preventDefault();
+      const picks = exam.map((_, i) => document.querySelector(`input[name=q${i}]:checked`));
+      if (picks.some(p => !p)) return toast(t('ex.answered'), 'warn');
+      let right = 0;
+      exam.forEach((q, i) => {
+        const pick = +picks[i].value, fs = document.querySelectorAll('.qx')[i]; if (pick === q.correct) right++;
+        fs.querySelectorAll('.opt').forEach((o, j) => { if (j === q.correct) o.classList.add('ok'); else if (j === pick) o.classList.add('bad'); });
+        if (pick !== q.correct) fs.insertAdjacentHTML('beforeend', `<small class="muted">${t('ex.correct', { a: esc(q.options[q.correct]) })}${q.sentence ? ' — ' + esc(q.sentence) : ''}</small>`);
+        fs.disabled = true;
+      });
+      const pass = right / exam.length >= .6;
+      $('subm').remove();
+      $('res').innerHTML = `<p><b>${t('ex.score', { a: right, b: exam.length })}</b> · ${t(pass ? 'ex.pass' : 'ex.fail')}</p><button type="button" class="btn" id="retry">${t('ex.retry')}</button>`;
+      $('retry').onclick = () => { if (k !== 'aiexam') exam = makeQuestions(m.text, 8); renderTool(); };
+      if (!pass) return;
+      const r = awardXP('exam', right * 5, 'exam:' + m.id);   // once per material
+      if (!r.awarded) return toast(t('ex.xpDone'));
+      touchStreak(); const ach = check();
+      toast(t('ex.xp', { n: r.awarded }), 'success');
+      if (r.leveledUp) celebrateLevel(r.level);
+      ach.forEach(a => toast(t('ach.unlocked', { name: t('ach.' + a) }), 'success'));
+      refreshTop();
+    };
+  }
   const fail = k => { status.className = 'error-msg'; status.textContent = t(k); };
   async function handle(file) {
     status.className = 'muted'; const bad = validate(file); if (bad) return fail(bad);
     status.textContent = t('mat.reading', { name: file.name });
     try {
-      const text = await extract(file); if (!text.trim()) return fail('mat.err.noText');
-      S.update(s => { s.materials.push({ id: uid('m'), name: file.name, type: ext(file.name), size: file.size, status: 'extracted', words: text.trim().split(/\s+/).length, textPreview: text.trim().slice(0, 1200), addedAt: new Date().toISOString() }); });
+      const text = (await extract(file)).trim(); if (!text) return fail('mat.err.noText');
+      S.update(s => { s.materials.push({ id: uid('m'), name: file.name, type: ext(file.name), size: file.size, status: 'extracted', words: text.split(/\s+/).length,
+        textPreview: text.slice(0, 1200), text: text.slice(0, MAX_CHARS), truncated: text.length > MAX_CHARS, addedAt: new Date().toISOString() }); });
+      if (!S.save()) { S.update(s => { delete s.materials.at(-1).text; }); toast(t('mat.err.quota'), 'warn'); }
       status.textContent = ''; toast(t('mat.extracted'), 'success'); render();
     } catch (e) { fail(String(e.message).startsWith('mat.') ? e.message : 'mat.err.read'); }
   }

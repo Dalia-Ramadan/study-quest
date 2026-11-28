@@ -41,6 +41,20 @@ Mark each item after trying it. Test in **English and Arabic**.
 - [ ] Refresh mid-session keeps the countdown
 - [ ] Finished focus session gives +15 XP once; daily totals update
 
+**Study tools (Materials page)**
+- [ ] Upload a text-heavy `.txt` (at least 8 sentences): Summary, Flashcards and Exam buttons appear
+- [ ] Summary shows 3-5 sentences from your file; Flashcards flip/next/previous; Exam needs all answers, marks right/wrong
+- [ ] Passing (60%+) gives 5 XP per correct answer once; retry gives no extra XP
+- [ ] A very short file shows "too short" instead of fake output; old uploads ask to be re-uploaded
+- [ ] Same in Arabic with an Arabic file
+
+**AI tools (only after the server is deployed and API_BASE is set)**
+- [ ] `<server>/api/health` shows configured:true
+- [ ] AI summary and AI exam buttons appear; a consent dialog shows once
+- [ ] AI summary returns bullets; AI exam returns 4-option questions and gives XP once per material like the automatic exam
+- [ ] With the server stopped or limits reached, a warning appears and the automatic version is shown
+- [ ] Browser DevTools > Network: no API key anywhere in requests or JS files
+
 **Achievements / statistics / settings**
 - [ ] Locked/unlocked states update; bell shows notification list and clears the dot
 - [ ] Statistics change after activity and match what you did

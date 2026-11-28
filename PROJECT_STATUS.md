@@ -105,3 +105,14 @@ Tokens as CSS variables: bg `#0a0d1a`, surface `#12172b`, card `#1a2038`, primar
 - Fixed: quests stored with both languages (tr.en / tr.ar) so the UI never mixes languages; old quests created before this update keep their original language.
 - Fixed: Arabic day plurals (يوم واحد / يومان / 5 أيام / 12 يومًا).
 - Planned: Node/Express backend (chatbot, summaries, exam generator), daily boss quest, mascot evolution by level.
+
+## Update v1.2
+- Study tools on the Materials page (js/study-tools.js): automatic summary, flashcards, fill-in-the-blank exam. NOT AI (frequency-based). Exam pass (>=60%) = 5 XP per correct answer, once per material (xpLog refId exam:<id>).
+- Materials now store up to 30,000 chars of text in LocalStorage (needed for the tools); older uploads must be re-uploaded.
+- Quality limits: works best on text with full sentences; PDFs with odd line breaks or tables give weaker questions; Arabic has no stemming so word forms count separately.
+- Next: launch, then backend (free-tier provider chain: Gemini/Groq/OpenRouter with fallback to these tools) and Zizo chat.
+
+## Update v1.3
+- Added optional AI backend (server/): Express + Gemini free tier, endpoints summarize/exam, validation, CORS/origin check, per-IP rate limit, daily cap. Backend logic tested with 29 automated checks against a MOCKED Gemini API; NOT tested against the real Gemini API (no key available while building). Default model id may need changing to a free model from AI Studio.
+- Website: js/config.js (API_BASE empty = AI off), js/ai.js, AI buttons on Materials with consent dialog and fallback to the automatic tools.
+- Next: Zizo chat endpoint, optional second provider as fallback.
