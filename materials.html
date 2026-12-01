@@ -5,8 +5,7 @@
 <main><div class="page-head"><h1 data-i18n="mat.title"></h1></div>
 <div class="drop" id="drop" role="button" tabindex="0"><i data-lucide="upload"></i><p data-i18n="mat.drop"></p><small class="muted" data-i18n="mat.formats"></small>
 <input id="file" type="file" accept=".pdf,.txt,.docx" class="sr-only" tabindex="-1"></div>
-<p id="status" role="status" class="muted" style="margin-top:.75rem"></p><p class="demo" id="aiNote" data-i18n="mat.ai"></p>
-<div id="tool" class="stack"></div>
+<p id="status" role="status" class="muted" style="margin-top:.75rem"></p><div id="tool" class="stack"></div>
 <h2 data-i18n="mat.list" style="margin-top:1.5rem"></h2><div class="grid stack" id="list"></div></main>
 <script type="module">
 import { initPage, toast, celebrateLevel, confirmDialog } from './js/app.js';
@@ -20,7 +19,6 @@ import { refreshTop } from './js/navigation.js';
 import { uid, esc } from './js/utils.js';
 import { aiEnabled, aiSummary, aiExam } from './js/ai.js';
 if (initPage()) {
-  document.getElementById('aiNote').textContent = t(aiEnabled() ? 'mat.ai.on' : 'mat.ai');
   const $ = id => document.getElementById(id), status = $('status');
   let active = null, deck = [], idx = 0, flipped = false, exam = [], aiBullets = [], consented = S.get().prefs.aiConsent === true;
   const find = id => S.get().materials.find(m => m.id === id);
