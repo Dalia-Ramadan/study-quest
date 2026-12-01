@@ -179,3 +179,5 @@ Object.assign(dict.ar, {
   'ai.err.config': 'خادم الذكاء الاصطناعي غير مُهيَّأ بعد.', 'ai.err.generic': 'لم يستطع الذكاء الاصطناعي الإجابة.', 'ai.fallback': 'سيتم عرض النسخة التلقائية بدلًا منه.',
   'ai.badge': 'أنشأه الذكاء الاصطناعي وقد يحتوي على أخطاء، فراجعه مع مادتك.'
 });
+Object.assign(dict.en, { 'mat.ai.on': 'The AI buttons send the first 15,000 characters of a material to our server and to Google Gemini (free tier: Google may use content to improve its products), so do not use private material. The other tools run only in your browser.' });
+Object.assign(dict.ar, { 'mat.ai.on': 'أزرار الذكاء الاصطناعي ترسل أول 15,000 حرف من المادة إلى خادمنا ثم إلى Google Gemini (الخطة المجانية: قد تستخدم Google المحتوى لتحسين منتجاتها)، فلا تستخدم مواد خاصة. باقي الأدوات تعمل داخل متصفحك فقط.' });

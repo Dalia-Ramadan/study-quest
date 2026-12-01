@@ -5,7 +5,7 @@
 <main><div class="page-head"><h1 data-i18n="mat.title"></h1></div>
 <div class="drop" id="drop" role="button" tabindex="0"><i data-lucide="upload"></i><p data-i18n="mat.drop"></p><small class="muted" data-i18n="mat.formats"></small>
 <input id="file" type="file" accept=".pdf,.txt,.docx" class="sr-only" tabindex="-1"></div>
-<p id="status" role="status" class="muted" style="margin-top:.75rem"></p><p class="demo" data-i18n="mat.ai"></p>
+<p id="status" role="status" class="muted" style="margin-top:.75rem"></p><p class="demo" id="aiNote" data-i18n="mat.ai"></p>
 <div id="tool" class="stack"></div>
 <h2 data-i18n="mat.list" style="margin-top:1.5rem"></h2><div class="grid stack" id="list"></div></main>
 <script type="module">
@@ -20,8 +20,9 @@ import { refreshTop } from './js/navigation.js';
 import { uid, esc } from './js/utils.js';
 import { aiEnabled, aiSummary, aiExam } from './js/ai.js';
 if (initPage()) {
+  document.getElementById('aiNote').textContent = t(aiEnabled() ? 'mat.ai.on' : 'mat.ai');
   const $ = id => document.getElementById(id), status = $('status');
-  let active = null, deck = [], idx = 0, flipped = false, exam = [], aiBullets = [], consented = false;
+  let active = null, deck = [], idx = 0, flipped = false, exam = [], aiBullets = [], consented = S.get().prefs.aiConsent === true;
   const find = id => S.get().materials.find(m => m.id === id);
   const render = () => {
     const l = S.get().materials;
@@ -36,7 +37,7 @@ if (initPage()) {
       if (k === 'cards') deck = makeQuestions(m.text, 12);
       if (k === 'exam') exam = makeQuestions(m.text, 8);
       if (k === 'aisummary' || k === 'aiexam') {
-        if (!consented) { consented = await confirmDialog(t('ai.consent')); if (!consented) { active = null; return renderTool(); } }
+        if (!consented) { consented = await confirmDialog(t('ai.consent')); if (!consented) { active = null; return renderTool(); } S.update(s => { s.prefs.aiConsent = true; }); }   // ask once, remember
         $('tool').innerHTML = `<div class="card"><p class="muted">${t('ai.loading')}</p></div>`;
         try { if (k === 'aisummary') aiBullets = await aiSummary(m.text); else exam = await aiExam(m.text, 8); }
         catch (e) {   // limits, network or bad output: say so and fall back to the automatic version
@@ -52,16 +53,16 @@ if (initPage()) {
     const box = $('tool'), m = active && find(active.id);
     if (!m) { box.innerHTML = ''; return; }
     const k = active.tool, short = `<p class="muted">${t('tool.short')}</p>`; let body = '';
-    if (k === 'summary') { const l = summarize(m.text); body = l.length ? `<ol>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : short; }
-    else if (k === 'aisummary') body = aiBullets.length ? `<ul>${aiBullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">${t('ai.badge')}</p>` : short;
-    else if (k === 'cards') body = deck.length ? `<div class="card flash">${esc(flipped ? deck[idx].answer + ' — ' + deck[idx].sentence : deck[idx].prompt)}</div>
+    if (k === 'summary') { const l = summarize(m.text); body = l.length ? `<ol>${l.map(x => `<li dir="auto">${esc(x)}</li>`).join('')}</ol>` : short; }
+    else if (k === 'aisummary') body = aiBullets.length ? `<ul>${aiBullets.map(x => `<li dir="auto">${esc(x)}</li>`).join('')}</ul><p class="muted">${t('ai.badge')}</p>` : short;
+    else if (k === 'cards') body = deck.length ? `<div class="card flash" dir="auto">${esc(flipped ? deck[idx].answer + ' — ' + deck[idx].sentence : deck[idx].prompt)}</div>
       <div class="qa"><button class="btn" data-prev ${idx ? '' : 'disabled'}>${t('tool.prev')}</button><button class="btn btn-primary" data-flip>${t('tool.flip')}</button><button class="btn" data-next ${idx < deck.length - 1 ? '' : 'disabled'}>${t('tool.next')}</button></div>
       <small class="muted">${t('tool.counter', { a: idx + 1, b: deck.length })}</small>` : short;
-    else body = exam.length ? `${k === 'aiexam' ? `<p class="muted">${t('ai.badge')}</p>` : ''}<p class="muted">${t('ex.hint')}</p><form id="exf" novalidate>${exam.map((q, i) => `<fieldset class="qx"><legend>${t('ex.q', { n: i + 1 })}</legend><p>${esc(q.prompt)}</p>
-      ${q.options.map((o, j) => `<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
+    else body = exam.length ? `${k === 'aiexam' ? `<p class="muted">${t('ai.badge')}</p>` : ''}<p class="muted">${t('ex.hint')}</p><form id="exf" novalidate>${exam.map((q, i) => `<fieldset class="qx"><legend>${t('ex.q', { n: i + 1 })}</legend><p dir="auto">${esc(q.prompt)}</p>
+      ${q.options.map((o, j) => `<label class="opt" dir="auto"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
       <button class="btn btn-primary" id="subm">${t('ex.submit')}</button><div id="res"></div></form>` : short;
     box.innerHTML = `<div class="card"><div class="qhead"><h2>${esc(m.name)} · ${t('tool.' + k)}</h2><button class="btn" data-close>${t('ex.close')}</button></div>
-      <p class="muted">${t('tool.auto')}</p>${m.truncated ? `<p class="muted">${t('tool.trunc')}</p>` : ''}${body}</div>`;
+      ${k.startsWith('ai') ? '' : `<p class="muted">${t('tool.auto')}</p>`}${m.truncated ? `<p class="muted">${t('tool.trunc')}</p>` : ''}${body}</div>`;
     box.querySelector('[data-close]').onclick = () => { active = null; renderTool(); };
     const go = d => { idx += d; flipped = false; renderTool(); };
     box.querySelector('[data-prev]')?.addEventListener('click', () => go(-1));

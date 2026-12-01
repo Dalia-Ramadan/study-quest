@@ -3,7 +3,7 @@ const KEY = 'studyquest:v1', VERSION = 1;
 export const defaults = () => ({
   version: VERSION,
   profile: { name: '', major: '', goals: '', studyMinutes: 45, challenges: [], onboarded: false },
-  prefs: { difficulty: 'medium', language: 'en', theme: 'dark', notifications: { toasts: true, reminders: true } },
+  prefs: { difficulty: 'medium', language: 'en', theme: 'dark', notifications: { toasts: true, reminders: true }, aiConsent: false },
   progress: { xp: 0, level: 1, streak: 0, longestStreak: 0, lastActiveDate: null },
   quests: [], focusSessions: [], xpLog: [], achievements: {}, materials: [], notifications: [],
   timerState: { mode: 'focus', running: false, endsAt: null, remainingMs: null, sessionId: null, startedAt: null }
