@@ -123,3 +123,7 @@ Tokens as CSS variables: bg `#0a0d1a`, surface `#12172b`, card `#1a2038`, primar
 
 ## Update v1.5
 - Removed server/ (Express/Render version). Render asked for a payment card; the Cloudflare Worker in worker/ is the only AI backend now.
+
+## Update v1.6
+- Zizo chat: POST /api/chat on the Worker (persona + study-only rules, 6 messages x 500 chars, 500 output tokens, separate CHAT_DAILY_CAP) and a chat panel in js/mascot.js (one-time consent aiChatConsent, history kept in memory only, AI text rendered with textContent). Worker: 35 + 18 automated checks against a MOCKED Gemini; chat UI tested in jsdom. NOT tested against real Gemini or in a real browser.
+- IMPORTANT: worker/worker.js must be pasted into Cloudflare again and deployed for chat to work.

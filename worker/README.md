@@ -2,7 +2,7 @@
 
 A single file, `worker.js`, with no dependencies, that gives the website AI summaries and AI exams while keeping the Gemini key secret. The code runs on Cloudflare, not on GitHub Pages; this folder is the copy you paste into Cloudflare and keep under version control.
 
-Endpoints: `GET /api/health`, `POST /api/summarize`, `POST /api/exam`.
+Endpoints: `GET /api/health`, `POST /api/summarize`, `POST /api/exam`, `POST /api/chat` (Zizo chat: last 6 messages, 500 characters each, nothing stored).
 
 ## Deploy from the Cloudflare dashboard (no tools to install)
 1. Create an account at https://dash.cloudflare.com (email only).
@@ -15,7 +15,7 @@ Endpoints: `GET /api/health`, `POST /api/summarize`, `POST /api/exam`.
 Menu names can differ slightly from this list; the idea is: create a Worker, paste the code, add the secret.
 
 ## Optional settings (same place, type Text)
-`GEMINI_MODEL` (a model marked free in AI Studio), `ALLOWED_ORIGINS`, `DAILY_CAP` (default 300), `RATE_LIMIT_PER_MIN` (default 10).
+`GEMINI_MODEL` (a model marked free in AI Studio), `ALLOWED_ORIGINS`, `DAILY_CAP` (default 300, summaries and exams), `CHAT_DAILY_CAP` (default 500, chat), `RATE_LIMIT_PER_MIN` (default 10).
 
 ## Limits to know
 - Workers are not Node.js, so there is no Express here: plain `fetch` handlers only.

@@ -35,3 +35,8 @@ input,select,textarea{background:#0d1124;color:var(--text);border:1px solid var(
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .float{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
 #hero-mascot{width:150px;margin:0 auto 1rem}
+.zchat{position:fixed;inset-block-end:5.5rem;inset-inline-end:1rem;width:min(340px,calc(100vw - 2rem));max-height:65vh;display:flex;flex-direction:column;gap:.5rem;padding:.75rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:26}
+.zchat header{display:flex;justify-content:space-between;align-items:center}.zchat form{display:flex;gap:.4rem}.zchat input{flex:1;min-width:0}
+.zlog{overflow:auto;display:grid;gap:.5rem;min-height:120px;padding:.25rem}
+.zmsg{padding:.5rem .7rem;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.zmsg.me{background:var(--primary);justify-self:end}.zmsg.bot{background:#222a4a;justify-self:start}

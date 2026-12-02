@@ -55,6 +55,14 @@ Mark each item after trying it. Test in **English and Arabic**.
 - [ ] With the server stopped or limits reached, a warning appears and the automatic version is shown
 - [ ] Browser DevTools > Network: no API key anywhere in requests or JS files
 
+**Zizo chat (needs the Worker with /api/chat)**
+- [ ] Click Zizo: a consent dialog appears once, then a chat panel opens with a first tip
+- [ ] Ask a study question in English and in Arabic: the answer comes back in the same language and stays short
+- [ ] Ask something unrelated (e.g. politics): Zizo steers back to studying
+- [ ] Esc or the × closes the panel; reload clears the conversation
+- [ ] With the Worker unreachable, an error message appears in the chat instead of breaking the page
+- [ ] With `API_BASE` empty, clicking Zizo shows the rule-based tips again
+
 **Achievements / statistics / settings**
 - [ ] Locked/unlocked states update; bell shows notification list and clears the dot
 - [ ] Statistics change after activity and match what you did

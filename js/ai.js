@@ -15,3 +15,5 @@ export const aiSummary = text => post('/api/summarize', { text: text.slice(0, 15
 // Same shape as the automatic questions, so the exam UI and XP rules are shared.
 export const aiExam = (text, count = 8) => post('/api/exam', { text: text.slice(0, 15000), count })
   .then(d => d.questions.map(q => ({ prompt: q.question, options: q.options, correct: q.correct, answer: q.options[q.correct], sentence: q.explanation || '' })));
+// Zizo chat: the last 6 messages are sent, nothing is stored on the server.
+export const aiChat = messages => post('/api/chat', { messages }).then(d => d.reply);

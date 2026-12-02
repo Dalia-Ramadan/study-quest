@@ -2,6 +2,7 @@
 import * as S from './storage.js';
 import { t, lang } from './translations.js';
 import { levelInfo, currentStreak } from './gamification.js';
+import { aiEnabled, aiChat } from './ai.js';
 export const NAME = { en: 'Zizo', ar: 'زيزو' };
 export const svg = (mood = 'happy') => {
   const ay = mood === 'cheer' ? 62 : 100, k = '#2a3a55';
@@ -21,12 +22,42 @@ function tips() {
   return l.concat(t('mas.t3'), t('mas.t4'), t('mas.t5'));
 }
 let idx = 0, timer;
-export function mountWidget() {
+let panel = null; const history = [];
+// With the AI server configured, the mascot opens a chat; otherwise it shows rule-based tips.
+async function toggleChat(confirm) {
+  if (panel) { panel.remove(); panel = null; return; }
+  if (!S.get().prefs.aiChatConsent) {
+    if (!(await confirm(t('ai.consent.chat')))) return;
+    S.update(s => { s.prefs.aiChatConsent = true; });
+  }
+  panel = document.createElement('section'); panel.className = 'zchat'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', NAME[lang()]);
+  panel.innerHTML = `<header><b>${NAME[lang()]}</b><button type="button" class="btn icon-btn" data-x aria-label="${t('ex.close')}">×</button></header>
+    <div class="zlog" aria-live="polite"></div>
+    <form><input maxlength="500" placeholder="${t('chat.ph')}" aria-label="${t('chat.ph')}"><button class="btn btn-primary">${t('chat.send')}</button></form>
+    <small class="muted">${t('chat.note')}</small>`;
+  document.body.append(panel);
+  const log = panel.querySelector('.zlog'), input = panel.querySelector('input'), close = () => { panel?.remove(); panel = null; };
+  const add = (who, text) => { const d = document.createElement('div'); d.className = `zmsg ${who}`; d.dir = 'auto'; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; };   // textContent: AI text is never parsed as HTML
+  add('bot', tips()[0]);
+  panel.querySelector('[data-x]').onclick = close;
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  panel.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const text = input.value.trim(); if (!text || input.disabled) return;
+    input.value = ''; add('me', text); history.push({ role: 'user', content: text });
+    const wait = add('bot', '…'); input.disabled = true;
+    try { const reply = await aiChat(history.slice(-6)); wait.textContent = reply; history.push({ role: 'assistant', content: reply }); }
+    catch (err) { wait.textContent = t(String(err.message).startsWith('ai.') ? err.message : 'ai.err.generic'); history.pop(); }
+    input.disabled = false; input.focus();
+  };
+  input.focus();
+}
+export function mountWidget(confirm) {
   const w = document.createElement('div'); w.className = 'mascot-widget';
   w.innerHTML = `<div class="bubble" role="status" hidden></div><button class="mascot-btn" type="button" aria-label="${t('mas.label', { name: NAME[lang()] })}">${svg()}</button>`;
   document.body.append(w);
   const bub = w.querySelector('.bubble');
   const show = () => { const l = tips(); bub.textContent = l[idx++ % l.length]; bub.hidden = false; clearTimeout(timer); timer = setTimeout(() => { bub.hidden = true; }, 6000); };
-  w.querySelector('button').onclick = show;
+  w.querySelector('button').onclick = aiEnabled() && confirm ? () => toggleChat(confirm) : show;
   if (document.body.dataset.page === 'overview') setTimeout(show, 1200);
 }

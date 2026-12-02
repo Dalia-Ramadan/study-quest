@@ -28,7 +28,7 @@ export function initPage() {
   renderShell(document.body.dataset.page);
   applyI18n();
   document.addEventListener('sq:notifications', showNotifications);
-  mountWidget();
+  mountWidget(confirmDialog);
   const f = tick(); if (f) announceFocus(f);
   return true;
 }

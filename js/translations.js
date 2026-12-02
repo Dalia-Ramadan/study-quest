@@ -181,3 +181,11 @@ Object.assign(dict.ar, {
 });
 Object.assign(dict.en, { 'mat.ai.on': 'The AI buttons send the first 15,000 characters of a material to our server and to Google Gemini (free tier: Google may use content to improve its products), so do not use private material. The other tools run only in your browser.' });
 Object.assign(dict.ar, { 'mat.ai.on': 'أزرار الذكاء الاصطناعي ترسل أول 15,000 حرف من المادة إلى خادمنا ثم إلى Google Gemini (الخطة المجانية: قد تستخدم Google المحتوى لتحسين منتجاتها)، فلا تستخدم مواد خاصة. باقي الأدوات تعمل داخل متصفحك فقط.' });
+Object.assign(dict.en, {
+  'chat.ph': 'Ask Zizo about studying…', 'chat.send': 'Send', 'chat.note': 'AI can make mistakes. Your messages go to Google Gemini (free tier). Chats are not saved.',
+  'ai.consent.chat': 'Your messages in this chat are sent to our server and then to the free tier of Google Gemini, which may use them to improve its products. Do not write private information. Continue?'
+});
+Object.assign(dict.ar, {
+  'chat.ph': 'اسأل زيزو عن المذاكرة…', 'chat.send': 'إرسال', 'chat.note': 'قد يخطئ الذكاء الاصطناعي. تُرسل رسائلك إلى Google Gemini (الخطة المجانية). لا تُحفظ المحادثات.',
+  'ai.consent.chat': 'رسائلك في هذه المحادثة تُرسل إلى خادمنا ثم إلى الخطة المجانية من Google Gemini، وقد تستخدمها Google لتحسين منتجاتها. لا تكتب معلومات خاصة. هل تتابع؟'
+});
