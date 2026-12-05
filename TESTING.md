@@ -72,3 +72,8 @@ Mark each item after trying it. Test in **English and Arabic**.
 - [ ] Arabic: sidebar on the right, text right-aligned, icons and forms mirrored
 - [ ] Phone width (≈375px): sidebar opens from the menu button and closes with the dark area or Esc; nothing overflows
 - [ ] Keyboard Tab order and visible focus on all controls
+
+**Zizo as app guide**
+- [ ] Ask "فين الإنجازات؟" / "where can I upload a file?": Zizo explains briefly and shows a button for the right page
+- [ ] The button opens the page; no buttons appear for pages that do not exist
+- [ ] Ask a general question (e.g. "what is the capital of France?"): a short answer, then a gentle offer to get back to studying

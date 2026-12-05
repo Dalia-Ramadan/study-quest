@@ -23,6 +23,19 @@ function tips() {
 }
 let idx = 0, timer;
 let panel = null; const history = [];
+// Zizo may point to a page with a token like [[go:materials]]. Only these pages can become links.
+const PAGES = { dashboard: ['dashboard.html', 'nav.overview'], quests: ['quests.html', 'nav.quests'], generator: ['generator.html', 'nav.generator'], materials: ['materials.html', 'nav.materials'],
+  focus: ['focus.html', 'nav.focus'], achievements: ['achievements.html', 'nav.achievements'], statistics: ['statistics.html', 'nav.stats'], settings: ['settings.html', 'nav.settings'] };
+function fill(el, text) {
+  el.textContent = '';
+  const re = /\[\[go:([a-z]+)\]\]/g; let last = 0, m;
+  while ((m = re.exec(text))) {
+    el.append(text.slice(last, m.index)); last = re.lastIndex;
+    const p = PAGES[m[1]]; if (!p) continue;                      // unknown keys are dropped
+    const a = document.createElement('a'); a.className = 'btn zlink'; a.href = p[0]; a.textContent = t(p[1]); el.append(a);
+  }
+  el.append(text.slice(last));                                      // all text is added as text nodes, never parsed as HTML
+}
 // With the AI server configured, the mascot opens a chat; otherwise it shows rule-based tips.
 async function toggleChat(confirm) {
   if (panel) { panel.remove(); panel = null; return; }
@@ -46,8 +59,8 @@ async function toggleChat(confirm) {
     const text = input.value.trim(); if (!text || input.disabled) return;
     input.value = ''; add('me', text); history.push({ role: 'user', content: text });
     const wait = add('bot', '…'); input.disabled = true;
-    try { const reply = await aiChat(history.slice(-6)); wait.textContent = reply; history.push({ role: 'assistant', content: reply }); }
-    catch (err) { wait.textContent = t(String(err.message).startsWith('ai.') ? err.message : 'ai.err.generic'); history.pop(); }
+    try { const reply = await aiChat(history.slice(-6)); fill(wait, reply); history.push({ role: 'assistant', content: reply }); }
+    catch (err) { wait.textContent = t(String(err.message).startsWith('ai.') ? err.message : 'ai.err.generic') + (err.code && err.message === 'ai.err.generic' ? ` (${err.code})` : ''); history.pop(); }
     input.disabled = false; input.focus();
   };
   input.focus();

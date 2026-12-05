@@ -127,3 +127,9 @@ Tokens as CSS variables: bg `#0a0d1a`, surface `#12172b`, card `#1a2038`, primar
 ## Update v1.6
 - Zizo chat: POST /api/chat on the Worker (persona + study-only rules, 6 messages x 500 chars, 500 output tokens, separate CHAT_DAILY_CAP) and a chat panel in js/mascot.js (one-time consent aiChatConsent, history kept in memory only, AI text rendered with textContent). Worker: 35 + 18 automated checks against a MOCKED Gemini; chat UI tested in jsdom. NOT tested against real Gemini or in a real browser.
 - IMPORTANT: worker/worker.js must be pasted into Cloudflare again and deployed for chat to work.
+
+## Update v1.6.1
+- Chat: output limit raised 500 -> 1024 tokens (a thinking model can use the budget and return no text), 'blocked' error code, finishReason logged on empty answers, and the chat now shows the error code for unexpected errors (e.g. '(empty_answer)'). Paste worker.js into Cloudflare again.
+- v1.6.2: Worker retries once with a doubled output budget when Gemini returns no text because it hit MAX_TOKENS; chat prompt now says how to answer mixed-language messages. Paste worker.js into Cloudflare again.
+- v1.6.3: Worker retries once (after 0.8 s) when Gemini answers with a 5xx (e.g. 503 overloaded). Paste worker.js into Cloudflare again.
+- v1.7: Zizo answers general questions briefly and acts as an app guide (page list in the Worker system prompt; reply tokens [[go:page]] become buttons for whitelisted pages only, built with createElement/textContent). Paste worker.js into Cloudflare again.
