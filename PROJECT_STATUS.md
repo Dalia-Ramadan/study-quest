@@ -133,3 +133,4 @@ Tokens as CSS variables: bg `#0a0d1a`, surface `#12172b`, card `#1a2038`, primar
 - v1.6.2: Worker retries once with a doubled output budget when Gemini returns no text because it hit MAX_TOKENS; chat prompt now says how to answer mixed-language messages. Paste worker.js into Cloudflare again.
 - v1.6.3: Worker retries once (after 0.8 s) when Gemini answers with a 5xx (e.g. 503 overloaded). Paste worker.js into Cloudflare again.
 - v1.7: Zizo answers general questions briefly and acts as an app guide (page list in the Worker system prompt; reply tokens [[go:page]] become buttons for whitelisted pages only, built with createElement/textContent). Paste worker.js into Cloudflare again.
+- v1.8: Zizo chat now lives in sessionStorage (key sq:chat): kept across page changes, restored open/closed state, cleared when the tab closes or on 'New chat' / data reset. Worker merges consecutive same-role messages. Paste worker.js into Cloudflare again.

@@ -102,7 +102,8 @@ function getChat(body) {
     if (!x || !['user', 'assistant'].includes(x.role) || typeof x.content !== 'string') throw new HttpError(400, 'bad_request');
     const c = x.content.replace(/\s+/g, ' ').trim();
     if (!c || c.length > 500) throw new HttpError(400, 'bad_request');
-    out.push({ role: x.role === 'user' ? 'user' : 'model', parts: [{ text: c }] });
+    const role = x.role === 'user' ? 'user' : 'model', prev = out.at(-1);
+    if (prev && prev.role === role) prev.parts[0].text += '\n' + c; else out.push({ role, parts: [{ text: c }] });   // merge same-role neighbours so turns always alternate
   }
   while (out.length && out[0].role !== 'user') out.shift();      // Gemini conversations must start with the user
   if (!out.length || out.at(-1).role !== 'user') throw new HttpError(400, 'bad_request');

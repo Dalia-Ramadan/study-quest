@@ -41,3 +41,4 @@ input,select,textarea{background:#0d1124;color:var(--text);border:1px solid var(
 .zmsg{padding:.5rem .7rem;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
 .zmsg.me{background:var(--primary);justify-self:end}.zmsg.bot{background:#222a4a;justify-self:start}
 .zlink{display:inline-flex;margin:.3rem .4rem 0 0;padding:.25rem .7rem;font-size:.85rem}
+.zchat header .zh{display:flex;gap:.4rem;align-items:center}.zchat header .btn:not(.icon-btn){padding:.25rem .7rem;font-size:.8rem}.zchat header .icon-btn{width:32px;height:32px}

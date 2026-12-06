@@ -189,3 +189,5 @@ Object.assign(dict.ar, {
   'chat.ph': 'اسأل زيزو عن المذاكرة…', 'chat.send': 'إرسال', 'chat.note': 'قد يخطئ الذكاء الاصطناعي. تُرسل رسائلك إلى Google Gemini (الخطة المجانية). لا تُحفظ المحادثات.',
   'ai.consent.chat': 'رسائلك في هذه المحادثة تُرسل إلى خادمنا ثم إلى الخطة المجانية من Google Gemini، وقد تستخدمها Google لتحسين منتجاتها. لا تكتب معلومات خاصة. هل تتابع؟'
 });
+Object.assign(dict.en, { 'chat.new': 'New chat', 'chat.note': 'AI can make mistakes. Your messages go to Google Gemini (free tier). The chat is kept only until you close this tab.' });
+Object.assign(dict.ar, { 'chat.new': 'محادثة جديدة', 'chat.note': 'قد يخطئ الذكاء الاصطناعي. تُرسل رسائلك إلى Google Gemini (الخطة المجانية). تبقى المحادثة حتى تغلق هذا التبويب فقط.' });

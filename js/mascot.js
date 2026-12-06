@@ -22,7 +22,20 @@ function tips() {
   return l.concat(t('mas.t3'), t('mas.t4'), t('mas.t5'));
 }
 let idx = 0, timer;
-let panel = null; const history = [];
+// ---- Zizo chat: kept in sessionStorage, so it survives page changes and ends when the tab/window is closed ----
+const KEY = 'sq:chat';
+const chat = (() => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(KEY));
+    const c = { open: v.open === true,
+      log: v.log.filter(x => x && (x.who === 'me' || x.who === 'bot') && typeof x.text === 'string'),
+      history: v.history.filter(x => x && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string') };
+    if (c.history.at(-1)?.role === 'user') c.history.pop();     // a question whose answer never arrived (page changed mid-request)
+    return c;
+  } catch { return { open: false, log: [], history: [] }; }
+})();
+const persist = () => { try { chat.log = chat.log.slice(-40); chat.history = chat.history.slice(-20); sessionStorage.setItem(KEY, JSON.stringify(chat)); } catch { /* storage unavailable: the chat just will not survive page changes */ } };
+let panel = null;
 // Zizo may point to a page with a token like [[go:materials]]. Only these pages can become links.
 const PAGES = { dashboard: ['dashboard.html', 'nav.overview'], quests: ['quests.html', 'nav.quests'], generator: ['generator.html', 'nav.generator'], materials: ['materials.html', 'nav.materials'],
   focus: ['focus.html', 'nav.focus'], achievements: ['achievements.html', 'nav.achievements'], statistics: ['statistics.html', 'nav.stats'], settings: ['settings.html', 'nav.settings'] };
@@ -36,41 +49,59 @@ function fill(el, text) {
   }
   el.append(text.slice(last));                                      // all text is added as text nodes, never parsed as HTML
 }
-// With the AI server configured, the mascot opens a chat; otherwise it shows rule-based tips.
-async function toggleChat(confirm) {
-  if (panel) { panel.remove(); panel = null; return; }
-  if (!S.get().prefs.aiChatConsent) {
-    if (!(await confirm(t('ai.consent.chat')))) return;
-    S.update(s => { s.prefs.aiChatConsent = true; });
-  }
+function buildPanel(focus) {
   panel = document.createElement('section'); panel.className = 'zchat'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', NAME[lang()]);
-  panel.innerHTML = `<header><b>${NAME[lang()]}</b><button type="button" class="btn icon-btn" data-x aria-label="${t('ex.close')}">×</button></header>
+  panel.innerHTML = `<header><b>${NAME[lang()]}</b><span class="zh"><button type="button" class="btn" data-new>${t('chat.new')}</button><button type="button" class="btn icon-btn" data-x aria-label="${t('ex.close')}">×</button></span></header>
     <div class="zlog" aria-live="polite"></div>
     <form><input maxlength="500" placeholder="${t('chat.ph')}" aria-label="${t('chat.ph')}"><button class="btn btn-primary">${t('chat.send')}</button></form>
     <small class="muted">${t('chat.note')}</small>`;
   document.body.append(panel);
-  const log = panel.querySelector('.zlog'), input = panel.querySelector('input'), close = () => { panel?.remove(); panel = null; };
-  const add = (who, text) => { const d = document.createElement('div'); d.className = `zmsg ${who}`; d.dir = 'auto'; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; };   // textContent: AI text is never parsed as HTML
-  add('bot', tips()[0]);
+  const log = panel.querySelector('.zlog'), input = panel.querySelector('input');
+  const close = () => { chat.open = false; persist(); panel?.remove(); panel = null; };
+  const add = (who, text, keep = true) => {
+    const d = document.createElement('div'); d.className = `zmsg ${who}`; d.dir = 'auto';
+    if (who === 'bot') fill(d, text); else d.textContent = text;
+    log.append(d); log.scrollTop = log.scrollHeight;
+    if (keep) { chat.log.push({ who, text }); persist(); }
+    return d;
+  };
+  if (chat.log.length) chat.log.forEach(x => add(x.who, x.text, false)); else add('bot', tips()[0]);
   panel.querySelector('[data-x]').onclick = close;
+  panel.querySelector('[data-new]').onclick = () => { chat.log = []; chat.history = []; persist(); log.textContent = ''; add('bot', tips()[0]); input.focus(); };
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   panel.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const text = input.value.trim(); if (!text || input.disabled) return;
-    input.value = ''; add('me', text); history.push({ role: 'user', content: text });
-    const wait = add('bot', '…'); input.disabled = true;
-    try { const reply = await aiChat(history.slice(-6)); fill(wait, reply); history.push({ role: 'assistant', content: reply }); }
-    catch (err) { wait.textContent = t(String(err.message).startsWith('ai.') ? err.message : 'ai.err.generic') + (err.code && err.message === 'ai.err.generic' ? ` (${err.code})` : ''); history.pop(); }
-    input.disabled = false; input.focus();
+    input.value = ''; add('me', text); chat.history.push({ role: 'user', content: text }); persist();
+    const wait = add('bot', '…', false); input.disabled = true;
+    try {
+      const reply = await aiChat(chat.history.slice(-6));
+      fill(wait, reply); chat.log.push({ who: 'bot', text: reply }); chat.history.push({ role: 'assistant', content: reply });
+    } catch (err) {
+      const msg = t(String(err.message).startsWith('ai.') ? err.message : 'ai.err.generic') + (err.code && err.message === 'ai.err.generic' ? ` (${err.code})` : '');
+      wait.textContent = msg; chat.log.push({ who: 'bot', text: msg }); chat.history.pop();
+    }
+    persist(); input.disabled = false; input.focus();
   };
-  input.focus();
+  if (focus) input.focus();
 }
+async function toggleChat(confirm) {
+  if (panel) { chat.open = false; persist(); panel.remove(); panel = null; return; }
+  if (!S.get().prefs.aiChatConsent) {
+    if (!(await confirm(t('ai.consent.chat')))) return;
+    S.update(s => { s.prefs.aiChatConsent = true; });
+  }
+  chat.open = true; persist(); buildPanel(true);
+}
+// With the AI server configured, the mascot opens a chat; otherwise it shows rule-based tips.
 export function mountWidget(confirm) {
   const w = document.createElement('div'); w.className = 'mascot-widget';
   w.innerHTML = `<div class="bubble" role="status" hidden></div><button class="mascot-btn" type="button" aria-label="${t('mas.label', { name: NAME[lang()] })}">${svg()}</button>`;
   document.body.append(w);
   const bub = w.querySelector('.bubble');
   const show = () => { const l = tips(); bub.textContent = l[idx++ % l.length]; bub.hidden = false; clearTimeout(timer); timer = setTimeout(() => { bub.hidden = true; }, 6000); };
-  w.querySelector('button').onclick = aiEnabled() && confirm ? () => toggleChat(confirm) : show;
-  if (document.body.dataset.page === 'overview') setTimeout(show, 1200);
+  const ai = aiEnabled() && confirm;
+  w.querySelector('button').onclick = ai ? () => toggleChat(confirm) : show;
+  if (ai && chat.open && S.get().prefs.aiChatConsent) buildPanel(false);     // restore the open chat after a page change
+  else if (document.body.dataset.page === 'overview') setTimeout(show, 1200);
 }

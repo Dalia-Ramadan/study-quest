@@ -39,6 +39,6 @@ if (initPage()) {
       st.prefs.difficulty = v('diff'); st.prefs.notifications.toasts = $('toasts').checked; });
     if (changed) { setLang(lang); location.reload(); } else toast(t('se.saved'), 'success');
   };
-  $('reset').onclick = async () => { if (await confirmDialog(t('se.resetConfirm'), { danger: true })) { S.reset(); location.href = 'onboarding.html'; } };
+  $('reset').onclick = async () => { if (await confirmDialog(t('se.resetConfirm'), { danger: true })) { S.reset(); try { sessionStorage.removeItem('sq:chat'); } catch {} location.href = 'onboarding.html'; } };
 }
 </script></body></html>

@@ -77,3 +77,9 @@ Mark each item after trying it. Test in **English and Arabic**.
 - [ ] Ask "فين الإنجازات؟" / "where can I upload a file?": Zizo explains briefly and shows a button for the right page
 - [ ] The button opens the page; no buttons appear for pages that do not exist
 - [ ] Ask a general question (e.g. "what is the capital of France?"): a short answer, then a gentle offer to get back to studying
+
+**Zizo chat memory**
+- [ ] Chat with Zizo, open another page from the sidebar: the chat is still open with the same messages
+- [ ] Close the chat with x, go to another page: it stays closed, and reopening shows the earlier messages
+- [ ] "New chat" clears it; closing the browser tab and reopening the site starts empty
+- [ ] Settings > Reset data also clears the chat
