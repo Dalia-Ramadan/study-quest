@@ -191,3 +191,15 @@ Object.assign(dict.ar, {
 });
 Object.assign(dict.en, { 'chat.new': 'New chat', 'chat.note': 'AI can make mistakes. Your messages go to Google Gemini (free tier). The chat is kept only until you close this tab.' });
 Object.assign(dict.ar, { 'chat.new': 'محادثة جديدة', 'chat.note': 'قد يخطئ الذكاء الاصطناعي. تُرسل رسائلك إلى Google Gemini (الخطة المجانية). تبقى المحادثة حتى تغلق هذا التبويب فقط.' });
+Object.assign(dict.en, {
+  'boss.title': 'Daily Boss', 'boss.hint': 'Tick each step when you finish it. When all are done, defeat the boss.', 'boss.hp': 'Boss HP {n}%', 'boss.defeat': 'Defeat the boss',
+  'boss.won': 'Defeated today', 'boss.wonNote': 'You won! A new boss arrives tomorrow.', 'boss.done': 'Boss defeated! +{n} XP',
+  'ach.slayer': 'Boss Slayer', 'ach.slayer.d': 'Defeat your first daily boss.', 'ach.bossmaster': 'Boss Master', 'ach.bossmaster.d': 'Defeat 5 daily bosses.',
+  'lv.evolved': 'Zizo got a new look!'
+});
+Object.assign(dict.ar, {
+  'boss.title': 'زعيم اليوم', 'boss.hint': 'علّم كل خطوة بعد إنجازها. عند اكتمالها اهزم الزعيم.', 'boss.hp': 'صحة الزعيم {n}%', 'boss.defeat': 'اهزم الزعيم',
+  'boss.won': 'تم هزيمته اليوم', 'boss.wonNote': 'لقد فزت! يصل زعيم جديد غدًا.', 'boss.done': 'هزمت الزعيم! +{n} نقطة',
+  'ach.slayer': 'قاهر الزعماء', 'ach.slayer.d': 'اهزم أول زعيم يومي.', 'ach.bossmaster': 'سيد الزعماء', 'ach.bossmaster.d': 'اهزم 5 زعماء يوميين.',
+  'lv.evolved': 'زيزو ظهر بشكل جديد!'
+});

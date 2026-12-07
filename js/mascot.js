@@ -4,16 +4,23 @@ import { t, lang } from './translations.js';
 import { levelInfo, currentStreak } from './gamification.js';
 import { aiEnabled, aiChat } from './ai.js';
 export const NAME = { en: 'Zizo', ar: 'زيزو' };
-export const svg = (mood = 'happy') => {
-  const ay = mood === 'cheer' ? 62 : 100, k = '#2a3a55';
-  return `<svg viewBox="0 0 120 150" role="img" aria-label="${NAME[lang()]}" class="mascot ${mood}">
+const TIERS = [3, 6, 10];   // levels where Zizo gets a scarf, then a cape, then a crown with a glow
+export const tierOf = level => TIERS.filter(l => level >= l).length;
+const currentLevel = () => { try { return levelInfo(S.get().progress.xp).level; } catch { return 1; } };
+export const svg = (mood = 'happy', level = currentLevel()) => {
+  const ay = mood === 'cheer' ? 62 : 100, k = '#2a3a55', tier = tierOf(level);
+  return `<svg viewBox="0 -12 120 162" role="img" aria-label="${NAME[lang()]}" class="mascot ${mood} tier${tier}">
+  ${tier >= 3 ? '<circle cx="60" cy="68" r="68" fill="rgba(251,191,36,.16)"/>' : ''}
+  ${tier >= 2 ? '<path d="M30 92 Q6 122 12 146 L108 146 Q114 122 90 92 Z" fill="#7c5cff" stroke="#4c35b8" stroke-width="3"/>' : ''}
   <rect x="40" y="126" width="15" height="16" rx="7" fill="#8fd3d6" stroke="${k}" stroke-width="3"/><rect x="65" y="126" width="15" height="16" rx="7" fill="#8fd3d6" stroke="${k}" stroke-width="3"/>
   <ellipse cx="60" cy="110" rx="26" ry="22" fill="#8fd3d6" stroke="${k}" stroke-width="3"/>
   <circle cx="22" cy="${ay}" r="9" fill="#8fd3d6" stroke="${k}" stroke-width="3"/><circle cx="98" cy="${ay}" r="9" fill="#8fd3d6" stroke="${k}" stroke-width="3"/>
   <ellipse cx="60" cy="52" rx="42" ry="40" fill="#9be0e0" stroke="${k}" stroke-width="3"/>
   <path d="M19 44 Q60 26 101 44 L99 66 Q60 54 21 66 Z" fill="#3fbf5b" stroke="#1d7a38" stroke-width="3"/>
   <path d="M33 49 L53 56 L36 63 Z" fill="#111"/><path d="M87 49 L67 56 L84 63 Z" fill="#111"/><circle cx="43" cy="56" r="2" fill="#fff"/><circle cx="77" cy="56" r="2" fill="#fff"/>
-  <path d="M30 73 Q60 100 90 73 Q60 82 30 73 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M45 78 V87 M60 80 V91 M75 78 V87" stroke="#111" stroke-width="2"/></svg>`;
+  <path d="M30 73 Q60 100 90 73 Q60 82 30 73 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M45 78 V87 M60 80 V91 M75 78 V87" stroke="#111" stroke-width="2"/>
+  ${tier >= 1 ? '<path d="M36 94 Q60 106 84 94 L82 104 Q60 116 38 104 Z" fill="#e5736e" stroke="#9b2c2c" stroke-width="2"/><path d="M76 102 L90 124 L80 126 L70 108 Z" fill="#e5736e" stroke="#9b2c2c" stroke-width="2"/>' : ''}
+  ${tier >= 3 ? '<path d="M38 20 L42 0 L52 12 L60 -4 L68 12 L78 0 L82 20 Z" fill="#fbbf24" stroke="#b7791f" stroke-width="2" stroke-linejoin="round"/>' : ''}</svg>`;
 };
 function tips() {
   const s = S.get(), i = levelInfo(s.progress.xp), n = NAME[lang()], pend = s.quests.filter(q => q.status === 'pending').length, l = [];
@@ -102,6 +109,7 @@ export function mountWidget(confirm) {
   const show = () => { const l = tips(); bub.textContent = l[idx++ % l.length]; bub.hidden = false; clearTimeout(timer); timer = setTimeout(() => { bub.hidden = true; }, 6000); };
   const ai = aiEnabled() && confirm;
   w.querySelector('button').onclick = ai ? () => toggleChat(confirm) : show;
+  const tr = tierOf(currentLevel()); if (S.get().prefs.zizoTier !== tr) S.update(s => { s.prefs.zizoTier = tr; });   // so a later level-up only celebrates a NEW look
   if (ai && chat.open && S.get().prefs.aiChatConsent) buildPanel(false);     // restore the open chat after a page change
   else if (document.body.dataset.page === 'overview') setTimeout(show, 1200);
 }

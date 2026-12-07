@@ -63,6 +63,7 @@ Rules and values: Easy 20 XP, Medium 40, Hard 70, completed Pomodoro 15. XP need
 |---|---|
 | Quests, XP, levels, streaks, achievements, statistics, settings | Fully working (LocalStorage) |
 | Pomodoro timer | Working; survives refresh and page changes |
+| Daily Boss (3 steps, 120 XP once a day) and Zizo's look by level | Working (LocalStorage) |
 | TXT / PDF / DOCX text extraction | Working in the browser (PDF/DOCX use CDN libraries) |
 | Study tools: summary, flashcards, fill-in-the-blank exam (XP on pass) | Working, **automatic (not AI)**: frequency-based, runs in the browser |
 | **Quest generator** | **Demo only.** Rule-based templates, not an AI |

@@ -4,11 +4,12 @@
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script></head><body data-page="overview">
 <main><div id="dash"></div></main>
 <script type="module">
-import { initPage, completeQuest } from './js/app.js';
+import { initPage, completeQuest, completeBoss } from './js/app.js';
 import * as S from './js/storage.js';
 import { t, lang, daysText } from './js/translations.js';
 import { levelInfo, currentStreak } from './js/gamification.js';
 import { card, query } from './js/quests.js';
+import { getBoss, setStep } from './js/boss.js';
 import { dateKey, esc } from './js/utils.js';
 if (initPage()) {
   const root = document.getElementById('dash');
@@ -17,15 +18,25 @@ if (initPage()) {
     const days = [...Array(7)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const key = dateKey(d);
       return { l: d.toLocaleDateString(lang(), { weekday: 'short' }), xp: s.xpLog.filter(e => e.date === key).reduce((a, e) => a + e.amount, 0) }; });
     const mx = Math.max(1, ...days.map(d => d.xp));
+    const b = getBoss(), won = b.status === 'defeated', hp = won ? 0 : b.hp, ready = b.done.every(Boolean) && !won;
+    const bossHTML = `<div class="card boss ${won ? 'won' : ''}"><div class="qhead"><h2><i data-lucide="skull"></i> ${t('boss.title')}: ${esc(b.name)}</h2><span class="tag">+${b.reward} XP</span></div>
+      <p class="muted">${esc(b.desc)}</p><div class="bar hp" role="progressbar" aria-label="${t('boss.hp', { n: hp })}" aria-valuenow="${hp}" aria-valuemin="0" aria-valuemax="100"><span style="width:${hp}%"></span></div><small class="muted">${t('boss.hp', { n: hp })}</small>
+      <ul class="bsteps">${b.steps.map((x, k) => `<li><label class="opt" dir="auto"><input type="checkbox" data-step="${k}" ${b.done[k] ? 'checked' : ''} ${won ? 'disabled' : ''}> ${esc(x)}</label></li>`).join('')}</ul>
+      <p class="muted">${t(won ? 'boss.wonNote' : 'boss.hint')}</p>
+      <button class="btn btn-primary" data-boss ${ready ? '' : 'disabled'}>${t(won ? 'boss.won' : 'boss.defeat')}</button></div>`;
     root.innerHTML = `<div class="page-head"><h1>${t('dash.hello', { name: esc(s.profile.name) })}</h1>
       <p>${new Date().toLocaleDateString(lang(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} · ${t('dash.motivation')}</p></div>
       <div class="stats">${[['dash.level', i.level], ['dash.totalxp', s.progress.xp], ['dash.streak', daysText(currentStreak())], ['dash.best', daysText(s.progress.longestStreak)], ['dash.completed', s.quests.filter(q => q.status === 'done').length]]
         .map(([k, v]) => `<div class="card stat"><span class="muted">${t(k)}</span><b>${v}</b></div>`).join('')}</div>
       <div class="card"><div class="bar"><span style="width:${i.percent}%"></span></div><small class="muted">${t('top.xp', { a: i.xpIntoLevel, b: i.xpNeeded })}</small></div>
       <div class="qa"><a class="btn btn-primary" href="generator.html">${t('qa.generate')}</a><a class="btn" href="focus.html">${t('qa.focus')}</a><a class="btn" href="materials.html">${t('qa.upload')}</a><a class="btn" href="achievements.html">${t('qa.ach')}</a></div>
+      ${bossHTML}
       <h2>${t('dash.today')}</h2><div class="grid stack">${pend.length ? pend.map(card).join('') : `<p class="muted">${t('dash.empty')}</p>`}</div>
       <h2 style="margin-top:1.5rem">${t('dash.week')}</h2><div class="card week">${days.map(d => `<div title="${d.xp} XP"><i style="height:${Math.round(d.xp / mx * 100)}%"></i>${d.l}</div>`).join('')}</div>`;
     root.querySelectorAll('[data-complete]').forEach(b => b.onclick = () => { completeQuest(b.dataset.complete); render(); });
+    root.querySelectorAll('[data-step]').forEach(c => c.onchange = () => { setStep(+c.dataset.step, c.checked); render(); });
+    root.querySelector('[data-boss]')?.addEventListener('click', () => { completeBoss(); render(); });
+    window.lucide?.createIcons();
   };
   render();
 }

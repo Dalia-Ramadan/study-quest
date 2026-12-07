@@ -134,3 +134,6 @@ Tokens as CSS variables: bg `#0a0d1a`, surface `#12172b`, card `#1a2038`, primar
 - v1.6.3: Worker retries once (after 0.8 s) when Gemini answers with a 5xx (e.g. 503 overloaded). Paste worker.js into Cloudflare again.
 - v1.7: Zizo answers general questions briefly and acts as an app guide (page list in the Worker system prompt; reply tokens [[go:page]] become buttons for whitelisted pages only, built with createElement/textContent). Paste worker.js into Cloudflare again.
 - v1.8: Zizo chat now lives in sessionStorage (key sq:chat): kept across page changes, restored open/closed state, cleared when the tab closes or on 'New chat' / data reset. Worker merges consecutive same-role messages. Paste worker.js into Cloudflare again.
+
+## Update v2.0
+- Daily Boss (js/boss.js): one boss per day (deterministic by date), 3 steps with an HP bar, 120 XP once per day (xpLog refId boss:<date>), achievements Boss Slayer (1) and Boss Master (5). Zizo evolves by level (scarf 3, cape 6, crown+glow 10); level-up screen announces a new look (prefs.zizoTier). Worker guide updated (8 achievements, boss): paste worker.js into Cloudflare again.

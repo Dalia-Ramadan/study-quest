@@ -1,7 +1,7 @@
 // Single source of truth for XP, levels and streaks.
 import * as S from './storage.js';
 import { dateKey } from './utils.js';
-export const XP = { easy: 20, medium: 40, hard: 70, pomodoro: 15 };
+export const XP = { easy: 20, medium: 40, hard: 70, pomodoro: 15, boss: 120 };
 export const xpForNext = l => 100 + 50 * (l - 1);
 export function levelInfo(total) {
   let level = 1, left = Math.max(0, total | 0);

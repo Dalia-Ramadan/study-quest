@@ -83,3 +83,10 @@ Mark each item after trying it. Test in **English and Arabic**.
 - [ ] Close the chat with x, go to another page: it stays closed, and reopening shows the earlier messages
 - [ ] "New chat" clears it; closing the browser tab and reopening the site starts empty
 - [ ] Settings > Reset data also clears the chat
+
+**Daily Boss and Zizo's look**
+- [ ] Dashboard shows a Boss card with 3 steps; the Defeat button stays disabled until all are ticked
+- [ ] Ticking steps lowers the HP bar; refresh keeps the ticks; defeating gives +120 XP once and the card turns green
+- [ ] Next day (or after changing the date) a new boss appears; Achievements shows Boss Slayer / Boss Master
+- [ ] Zizo shows a scarf from level 3, a cape from level 6, a crown and glow from level 10; the level-up screen says "Zizo got a new look!" only when the look changes
+- [ ] Boss text follows the language (Arabic/English)
